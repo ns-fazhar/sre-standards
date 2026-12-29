@@ -19,10 +19,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: sre-report-collect
-  cancel-in-progress: false
-
 jobs:
   collect:
     name: Collect report and publish dashboard
@@ -73,7 +69,22 @@ jobs:
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to publish"
-          else
-            git commit -m "Update SRE Standards report dashboard"
-            git push origin reports
+            exit 0
           fi
+          git commit -m "Update SRE Standards report dashboard"
+          # Concurrent dispatches may race on the branch — rebase and retry.
+          for i in 1 2 3 4 5; do
+            if git push origin reports; then
+              echo "pushed (attempt $i)"
+              exit 0
+            fi
+            echo "push rejected — rebasing on latest reports branch (attempt $i)"
+            git pull --rebase origin reports
+            python3 ../main/poc/build_dashboard.py . >/dev/null
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Update SRE Standards report dashboard"
+            fi
+          done
+          echo "failed to push after retries"
+          exit 1
