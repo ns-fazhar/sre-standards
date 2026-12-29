@@ -25,10 +25,6 @@ on:
         required: false
         type: string
         default: ''
-    secrets:
-      SRE_REPORT_TOKEN:
-        description: 'Optional PAT (contents:write on sre-standards) to publish reports to central reporting. Skipped when unset.'
-        required: false
 
 permissions:
   contents: read
@@ -119,24 +115,6 @@ jobs:
         with:
           name: sre-standards-report
           path: sre-report/
-
-      - name: Publish report to central reporting
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ secrets.SRE_REPORT_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -z "$GH_TOKEN" ]; then
-            echo "SRE_REPORT_TOKEN not set — skipping central reporting (advisory)"
-            exit 0
-          fi
-          REPORT_FILE=$(ls sre-report/*.json | grep -v summary.json | head -1)
-          PRODUCT=$(basename "$REPORT_FILE" .json)
-          B64=$(gzip -c "$REPORT_FILE" | base64 | tr -d '\n')
-          printf '{"event_type":"sre-report","client_payload":{"product":"%s","report_b64":"%s"}}' \
-            "$PRODUCT" "$B64" > dispatch.json
-          gh api -X POST "repos/${{ github.repository_owner }}/sre-standards/dispatches" --input dispatch.json
-          echo "Dispatched report for $PRODUCT to central reporting"
 
       - name: Post/update PR comment (single, always latest)
         if: github.event_name == 'pull_request'

@@ -78,40 +78,37 @@ automatically — the file in your service repo never changes.
 
 A working reference is `ns-fazhar/payment-service` (demo PR #5).
 
-### 3. Central reporting (GitHub Pages) — optional, no hosting needed
+### 3. Central reporting (GitHub Pages) — optional, no hosting, no secrets in service repos
 
-Every PR run can publish its report to a central dashboard hosted for free on GitHub Pages:
+Every PR CI run produces a `sre-standards-report` artifact. A central collector pulls those artifacts on a schedule and rebuilds a dashboard hosted for free on GitHub Pages:
 
 ```
-service PR run ──► report JSON ──(repository_dispatch)──► sre-standards collector workflow
-                                                                │
-                                              reports branch: reports/<product>/<timestamp>.json
-                                                                │
-                                              build_dashboard.py ──► dashboard.html + index.html
-                                                                │
-                                        https://ns-fazhar.github.io/sre-standards/
+service PR CI run ──► uploads artifact `sre-standards-report` (stays in that run)
+                                    │
+          sre-standards collector (every 30 min / manual) pulls the artifact
+                                    │
+                    reports branch: reports/<product>/<timestamp>.json
+                                    │
+                    build_dashboard.py ──► dashboard.html + index.html
+                                    │
+                  https://ns-fazhar.github.io/sre-standards/
 ```
 
 **How it works**
-- The reusable report workflow has a final step *Publish report to central reporting*. If the service repo has a `SRE_REPORT_TOKEN` secret, it dispatches the report JSON (gzip + base64) to `sre-standards` via `repository_dispatch` (`event_type: sre-report`). Without the secret, the step is skipped and the run behaves exactly as before.
-- The collector workflow `.github/workflows/sre-report-collect.yml` stores the report under `reports/<product>/<timestamp>.json` on the **`reports` branch**, rebuilds the dashboard (all history, per-product trend sparklines), and commits `dashboard.html` + `index.html` there. It also runs daily to refresh the dashboard.
+- Service repos need **only the caller workflow** (step 2) — no token, no secret, no extra step.
+- The collector workflow `.github/workflows/sre-report-collect.yml` reads `poc/report-sources.txt` (the list of service repos), lists each repo's non-expired `sre-standards-report` artifacts via the GitHub API, downloads new ones, stores them under `reports/<product>/<timestamp>.json` on the **`reports` branch**, rebuilds the dashboard (all history, per-product trend sparklines), and commits `dashboard.html` + `index.html`. It runs every 30 minutes and on manual dispatch.
+- It only collects CI-produced artifacts — it never scans repo code. (GitHub artifacts expire after 90 days; history is preserved because collected reports are committed to the `reports` branch.)
 - GitHub Pages serves the `reports` branch root — the dashboard URL is `https://ns-fazhar.github.io/sre-standards/`.
 
-**One-time setup**
-1. Create a **fine-grained PAT** scoped to `ns-fazhar/sre-standards` with **Contents: write** (needed for `repository_dispatch`). No other repo access.
-2. Add it as a secret in each service repo: `gh secret set SRE_REPORT_TOKEN -R <owner>/<service>`.
-3. Pass it through the caller workflow:
+**Setup**
+1. Add the service repo to `poc/report-sources.txt` (one `owner/name` per line) and push to `main`.
+2. Auth for private service repos: the collector uses its own `GITHUB_TOKEN`, which can read **public** service repos. For **private** service repos, create a **read-only** fine-grained PAT (repository access: the service repos; permission: **Actions: Read-only**; Metadata: Read-only is auto) and store it as `REPORT_READ_TOKEN` in **this repo only**:
 
-```yaml
-jobs:
-  report:
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: ns-fazhar/sre-standards/.github/workflows/sre-standards-report.yml@main
-    secrets:
-      SRE_REPORT_TOKEN: ${{ secrets.SRE_REPORT_TOKEN }}
+```bash
+gh secret set REPORT_READ_TOKEN -R ns-fazhar/sre-standards
 ```
+
+No secret or token ever goes into a service repo. Without `REPORT_READ_TOKEN`, private repos are skipped with a warning and public repos still work.
 
 **Local dashboard** — the same builder works on any folder of collected reports:
 
