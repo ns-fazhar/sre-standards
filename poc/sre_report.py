@@ -790,7 +790,8 @@ def diff_context(root, base):
     files_out = git_output(root, "diff", "--name-only", "--diff-filter=ACMR", base) or ""
     files = [l for l in files_out.splitlines() if l]
     untracked = git_output(root, "ls-files", "--others", "--exclude-standard") or ""
-    files += [l for l in untracked.splitlines() if l]
+    files += [l for l in untracked.splitlines()
+              if l and l != ".sre-standards" and not l.startswith(".sre-standards/")]
     added, removed = [], []
     current = None
     raw = git_output(root, "diff", "-U0", base) or ""
