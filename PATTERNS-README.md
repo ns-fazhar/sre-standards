@@ -1,3 +1,7 @@
+> **Note (2026-12-29):** This document describes the *legacy pattern framework* (v2.1.0: YAML patterns → generated bash scripts + Claude skills + reusable workflow).
+> For the current commit-time gap report (`poc/sre_report.py`), the central dashboard and API, and how to onboard a service, see [README.md](README.md).
+> Pattern definitions now live in `mappings/sre-patterns.yaml` (single file, 4 categories) and skills in `skills/` (`sre-checks.md`, `operability.md`, `observability.md`, `npi.md`).
+
 # SRE Standards - Pattern-Based Checks v3.0.0
 
 **Last Updated**: 2026-04-15  
@@ -18,7 +22,7 @@ Central control repository for SRE pattern enforcement across all services. This
 
 ```bash
 # 1. Edit pattern definitions
-vim mappings/sre-reliability-resilience-patterns.yaml
+vim mappings/sre-patterns.yaml
 
 # 2. Enable/disable patterns
 vim mappings/enabled-patterns.yaml
@@ -58,15 +62,15 @@ sre-standards/
 │   └── sre-npi-patterns.yaml
 │
 ├── skills/                                        # Auto-generated Claude skills
-│   ├── sre-reliability-resilience-check.md
-│   ├── sre-observability-check.md
-│   ├── sre-operability-check.md
-│   └── sre-npi-check.md
+│   ├── sre-checks.md
+│   ├── operability.md
+│   ├── observability.md
+│   └── npi.md
 │
 ├── generated/                                     # Auto-generated scripts
-│   ├── check-reliability-resilience.sh
-│   ├── check-observability.sh
+│   ├── check-sre.sh
 │   ├── check-operability.sh
+│   ├── check-observability.sh
 │   └── check-npi.sh
 │
 └── generators/
@@ -252,7 +256,7 @@ See `mappings/enabled-patterns.yaml` for 18 additional patterns ready to enable:
 
 1. Edit pattern definition file:
 ```yaml
-# mappings/sre-reliability-resilience-patterns.yaml
+# mappings/sre-patterns.yaml
 - id: new_pattern_id
   name: "New Pattern"
   severity: warning
