@@ -63,7 +63,9 @@ jobs:
         run: |
           set -euo pipefail
           cd reports-repo
-          git add reports/
+          if [ -d reports ]; then
+            git add reports/
+          fi
           if git diff --cached --quiet; then
             echo "No new report to store"
             exit 0
