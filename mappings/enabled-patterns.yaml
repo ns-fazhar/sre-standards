@@ -2,28 +2,28 @@
 # Generated from sre-patterns.yaml
 # Enable/disable specific patterns by ID
 
-sre_checks:
+sre_checks_checks:
   - http_timeouts
   - circuit_breaker
   - resource_leak
   - retry_exponential_backoff
   - health_readiness
 
-operability:
+operability_checks:
   - no_hardcoded_secrets
   - graceful_shutdown
   - env_vars_documented
   - dockerfile_present
   - config_validation
 
-observability:
+observability_checks:
   - metrics_instrumentation
   - metrics_endpoint
   - central_logging
   - duration_metrics
   - request_id_propagation
 
-npi:
+npi_checks:
   - sql_injection
   - feature_flag_detection
   - database_migrations

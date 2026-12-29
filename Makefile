@@ -1,19 +1,24 @@
-.PHONY: all generate test clean validate
+.PHONY: all generate enhanced test clean validate
 
 all: generate
 
-# Generate scripts and skills from pattern YAML files
+# Generate standard scripts and skills from pattern YAML files
 generate:
-	@echo "🔄 Generating from pattern YAML files..."
+	@echo "🔄 Generating standard from pattern YAML files..."
 	@python3 generators/generate-all-patterns.py
 	@echo ""
 	@echo "🔄 Generating critical patterns..."
 	@python3 generators/generate-patterns.py
 
+# Generate ENHANCED scripts with 90% accuracy
+enhanced:
+	@echo "🚀 Generating ENHANCED scripts (90% accuracy target)..."
+	@python3 generators/generate-enhanced-scripts.py
+
 # Validate YAML syntax
 validate:
-	@echo "✓ Validating check-patterns.yaml..."
-	@python3 -c "import yaml; yaml.safe_load(open('mappings/check-patterns.yaml'))"
+	@echo "✓ Validating sre-patterns.yaml..."
+	@python3 -c "import yaml; yaml.safe_load(open('mappings/sre-patterns.yaml'))"
 	@echo "✅ YAML is valid"
 
 # Test generated scripts
@@ -23,6 +28,15 @@ test:
 		cd ../sre-checks-demo && ../sre-standards/generated/check-operability.sh; \
 	else \
 		echo "⚠️  No test service found. Create a sample service to test."; \
+	fi
+
+# Test enhanced scripts
+test-enhanced:
+	@echo "🧪 Testing ENHANCED scripts..."
+	@if [ -d "../spm-events" ]; then \
+		cd ../spm-events && ../sre-standards/generated/check-sre-enhanced.sh; \
+	else \
+		echo "⚠️  spm-events not found"; \
 	fi
 
 # Clean generated files
@@ -61,10 +75,12 @@ help:
 	@echo "SRE Standards - Central Control Repo"
 	@echo ""
 	@echo "Usage:"
-	@echo "  make generate      Generate scripts and skills from YAML"
-	@echo "  make validate      Validate YAML syntax"
-	@echo "  make test          Test generated scripts"
-	@echo "  make clean         Remove generated files"
-	@echo "  make version       Show current version"
-	@echo "  make bump-minor    Bump minor version (x.Y.z)"
-	@echo "  make bump-patch    Bump patch version (x.y.Z)"
+	@echo "  make generate           Generate standard scripts and skills from YAML"
+	@echo "  make enhanced           Generate ENHANCED scripts (90% accuracy)"
+	@echo "  make validate           Validate YAML syntax"
+	@echo "  make test               Test standard scripts"
+	@echo "  make test-enhanced      Test enhanced scripts"
+	@echo "  make clean              Remove generated files"
+	@echo "  make version            Show current version"
+	@echo "  make bump-minor         Bump minor version (x.Y.z)"
+	@echo "  make bump-patch         Bump patch version (x.y.Z)"
