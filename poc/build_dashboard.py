@@ -30,10 +30,13 @@ results = []
 for p in sorted(glob.glob(os.path.join(OUT, "**", "*.json"), recursive=True)):
     if os.path.basename(p) == "summary.json":
         continue
+    if os.path.relpath(p, OUT).startswith("api" + os.sep):
+        continue  # don't re-ingest our own API output
     try:
         with open(p) as fh:
             r = json.load(fh)
         if "product" in r and "findings" in r and "score" in r:
+            r["_path"] = p
             results.append(r)
     except (OSError, ValueError):
         continue
@@ -159,4 +162,41 @@ Gaps surfaced here are the same artifacts NPI / PRR reviews ask for.</div>
 for path in (HTML, INDEX):
     with open(path, "w") as fh:
         fh.write(page)
+
+# ---------------------------------------------------------------------------
+# Hosted JSON API (static files served by the same GitHub Pages site)
+#   api/reports.json          — index: per-product latest summary + history
+#   api/latest/<product>.json — full latest report JSON for a product
+# ---------------------------------------------------------------------------
+api_dir = os.path.join(OUT, "api")
+latest_dir = os.path.join(api_dir, "latest")
+os.makedirs(latest_dir, exist_ok=True)
+
+api = {"generated_at": generated, "products": {}, "common_gaps": dict(fail_counts.most_common())}
+for product, runs in products:
+    latest = runs[-1]
+    fails = [f for f in latest["findings"] if f["status"] == "fail"]
+    api["products"][product] = {
+        "latest": {
+            "timestamp": latest.get("timestamp"),
+            "score": latest["score"],
+            "branch": latest.get("branch"),
+            "commit": latest.get("commit"),
+            "mode": latest.get("mode"),
+            "base": latest.get("base"),
+            "gaps": [f["id"] for f in fails],
+            "report_url": f"api/latest/{product}.json",
+        },
+        "history": [
+            {"timestamp": r.get("timestamp"), "score": r["score"],
+             "report_url": os.path.relpath(r["_path"], OUT).replace(os.sep, "/")}
+            for r in runs
+        ],
+    }
+    with open(os.path.join(latest_dir, product + ".json"), "w") as fh:
+        json.dump(latest, fh, indent=2)
+with open(os.path.join(api_dir, "reports.json"), "w") as fh:
+    json.dump(api, fh, indent=2)
+
 print(f"Dashboard: {os.path.abspath(HTML)} ({len(products)} products, {total_reports} reports)")
+print(f"API index: {os.path.abspath(os.path.join(api_dir, 'reports.json'))}")
