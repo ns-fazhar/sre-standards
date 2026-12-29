@@ -5,3 +5,5 @@
 #   uses: ns-fazhar/sre-standards/.github/workflows/sre-standards-report.yml@main
 # so every PR CI run produces the `sre-standards-report` artifact.
 ns-fazhar/payment-service
+ns-fazhar/demo-orders-api
+ns-fazhar/demo-notify-svc
