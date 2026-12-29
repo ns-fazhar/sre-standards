@@ -272,6 +272,7 @@ sre-standards/
 ├── poc/                          ← Commit-time gap report (current)
 │   ├── sre_report.py             ← 29 repo + 3 diff checks, JSON output
 │   ├── build_dashboard.py        ← Central dashboard aggregator
+│   ├── report-sources.txt        ← Service repos whose PR artifacts the collector pulls
 │   └── reports/                  ← Per-repo JSON, summary.json, dashboard.html
 ├── mappings/
 │   ├── sre-patterns.yaml         ← Pattern definitions (legacy framework)
