@@ -1,0 +1,79 @@
+name: SRE Report Collector
+
+# Central reporting (Option A): collects report JSONs dispatched by service PR runs,
+# rebuilds the dashboard on the `reports` branch, and GitHub Pages serves it at
+# https://ns-fazhar.github.io/sre-standards/
+#
+# Triggered by:
+#   - repository_dispatch (event_type: sre-report) from the reusable report workflow
+#   - schedule: daily rebuild of the dashboard from collected history
+#   - workflow_dispatch: manual rebuild
+
+on:
+  repository_dispatch:
+    types: [sre-report]
+  schedule:
+    - cron: '15 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sre-report-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect report and publish dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sre-standards main (dashboard builder)
+        uses: actions/checkout@v4
+        with:
+          path: main
+
+      - name: Prepare reports branch
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" reports >/dev/null 2>&1; then
+            git clone --branch reports --depth 1 "$REMOTE" reports-repo
+          else
+            git init reports-repo
+            git -C reports-repo checkout -b reports
+            git -C reports-repo remote add origin "$REMOTE"
+          fi
+
+      - name: Store dispatched report
+        if: github.event_name == 'repository_dispatch'
+        env:
+          PRODUCT: ${{ github.event.client_payload.product }}
+          REPORT_B64: ${{ github.event.client_payload.report_b64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PRODUCT" ] || [ -z "$REPORT_B64" ]; then
+            echo "Missing product/report_b64 in dispatch payload"; exit 1
+          fi
+          PRODUCT="$(printf '%s' "$PRODUCT" | tr -c 'a-zA-Z0-9._-' '-')"
+          STAMP="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
+          mkdir -p "reports-repo/reports/$PRODUCT"
+          echo "$REPORT_B64" | base64 -d | gunzip > "reports-repo/reports/$PRODUCT/$STAMP.json"
+          echo "Stored reports/$PRODUCT/$STAMP.json"
+
+      - name: Build dashboard (dashboard.html + index.html)
+        run: python3 main/poc/build_dashboard.py reports-repo
+
+      - name: Commit and push reports branch
+        run: |
+          set -euo pipefail
+          cd reports-repo
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+          else
+            git commit -m "Update SRE Standards report dashboard"
+            git push origin reports
+          fi

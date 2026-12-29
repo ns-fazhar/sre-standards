@@ -78,13 +78,48 @@ automatically — the file in your service repo never changes.
 
 A working reference is `ns-fazhar/payment-service` (demo PR #5).
 
-### 3. Central dashboard
+### 3. Central reporting (GitHub Pages) — optional, no hosting needed
 
-```bash
-python3 poc/build_dashboard.py sre-report/
+Every PR run can publish its report to a central dashboard hosted for free on GitHub Pages:
+
+```
+service PR run ──► report JSON ──(repository_dispatch)──► sre-standards collector workflow
+                                                                │
+                                              reports branch: reports/<product>/<timestamp>.json
+                                                                │
+                                              build_dashboard.py ──► dashboard.html + index.html
+                                                                │
+                                        https://ns-fazhar.github.io/sre-standards/
 ```
 
-Aggregates every `*.json` in the directory into `dashboard.html`: per-product readiness score, open gaps, and most-common-gaps across products.
+**How it works**
+- The reusable report workflow has a final step *Publish report to central reporting*. If the service repo has a `SRE_REPORT_TOKEN` secret, it dispatches the report JSON (gzip + base64) to `sre-standards` via `repository_dispatch` (`event_type: sre-report`). Without the secret, the step is skipped and the run behaves exactly as before.
+- The collector workflow `.github/workflows/sre-report-collect.yml` stores the report under `reports/<product>/<timestamp>.json` on the **`reports` branch**, rebuilds the dashboard (all history, per-product trend sparklines), and commits `dashboard.html` + `index.html` there. It also runs daily to refresh the dashboard.
+- GitHub Pages serves the `reports` branch root — the dashboard URL is `https://ns-fazhar.github.io/sre-standards/`.
+
+**One-time setup**
+1. Create a **fine-grained PAT** scoped to `ns-fazhar/sre-standards` with **Contents: write** (needed for `repository_dispatch`). No other repo access.
+2. Add it as a secret in each service repo: `gh secret set SRE_REPORT_TOKEN -R <owner>/<service>`.
+3. Pass it through the caller workflow:
+
+```yaml
+jobs:
+  report:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ns-fazhar/sre-standards/.github/workflows/sre-standards-report.yml@main
+    secrets:
+      SRE_REPORT_TOKEN: ${{ secrets.SRE_REPORT_TOKEN }}
+```
+
+**Local dashboard** — the same builder works on any folder of collected reports:
+
+```bash
+python3 poc/build_dashboard.py <reports_dir>
+```
+
+It scans `<reports_dir>` recursively (excluding `summary.json`), groups reports by product, and writes `dashboard.html` + `index.html`: KPI tiles, per-product latest score with trend sparkline over collected history, open gaps with evidence, and most-common-gaps across products. Works offline, no dependencies.
 
 ### Legacy: pattern framework checks
 
@@ -251,6 +286,7 @@ sre-standards/
 │   └── service-sre-checks.yml    ← Copy into a service repo
 ├── .github/workflows/
 │   ├── sre-standards-report.yml  ← Reusable workflow for the gap report (services reference @main)
+│   ├── sre-report-collect.yml    ← Central collector: stores reports, rebuilds dashboard on `reports` branch
 │   ├── sre-standard-checks.yml   ← Reusable workflow (legacy framework)
 │   ├── sre-checks-reusable.yml
 │   └── npi-checks-manual.yml
