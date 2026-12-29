@@ -247,25 +247,12 @@ A check that does not apply (e.g. Helm checks on a repo with no chart) is `na` a
 | `test_coverage` | Changed/new source file without a corresponding test file | warning | NPI impl #5 |
 | `api_breaking_changes` | `DROP`/`RENAME` in schema changes, or a removed route decorator | warning | NPI backwards compatibility |
 
-### Advisory scores on 6 real repos (2026-12-29)
-
-| Product | Score |
-|---|---|
-| dspm-be | 11/13 (84.6%) |
-| aicc | 15/26 (57.7%) |
-| dlp-validator | 15/25 (60.0%) |
-| spm-events | 15/25 (60.0%) |
-| dspm-operator | 15/25 (60.0%) |
-| payment-service | 7/13 (53.8%) |
-
-Most common gaps: `alert_rules_present` (6/6), `topology_spread_configured` / `pod_anti_affinity_configured` / `deployment_strategy_configured` / `rollback_plan_doc_present` (4 each).
-
 ### Honest boundaries
 
 - **Advisory only** — surfaces gaps; the team decides.
 - **Presence ≠ quality** — doc checks verify an artifact exists, not that it is good; `retry_exponential_backoff` verifies a retry/backoff mechanism exists, not that the policy is right.
 - **Deterministic only** — no agent judgment in the findings.
-- **Alert rules** usually live in a central monitoring repo; run the alert checks against that repo too (verified against `prism/alerts/prod`).
+- **Alert rules** usually live in a central monitoring repo; run the alert checks against that repo too.
 - **Not yet covered** — see [Planned: AI-agent checks](#planned-ai-agent-checks-later-scope) below.
 
 ### Planned — AI-agent checks (later scope)
@@ -312,10 +299,8 @@ make test
 The checks in `poc/sre_report.py` are standalone Python functions — add a check by writing a `check_<name>(root)` function (returns `finding(...)` with id, status, severity, standard, question, message, evidence) and registering it in `CHECKS`. Diff-scoped checks receive the diff context and run only with `--base`.
 
 ```bash
-# Re-run the central report across repos and rebuild the dashboard
-python3 poc/sre_report.py \
-  --repo ~/github/dspm-be --repo ~/github/aicc --repo ~/github/dlp-validator \
-  --repo ~/github/spm-events --repo ~/github/dspm-operator --repo ~/github/payment-service
+# Run the report across local repos and rebuild the dashboard from the JSONs
+python3 poc/sre_report.py --repo ~/demo-orders-api --repo ~/demo-notify-svc
 python3 poc/build_dashboard.py
 ```
 
@@ -329,7 +314,7 @@ sre-standards/
 │   ├── sre_report.py             ← 29 repo + 3 diff checks, JSON output
 │   ├── build_dashboard.py        ← Central dashboard aggregator
 │   ├── report-sources.txt        ← Service repos whose PR artifacts the collector pulls
-│   └── reports/                  ← Per-repo JSON, summary.json, dashboard.html
+│   └── (reports/ is a local output dir — not committed; hosted reports live on the `reports` branch)
 ├── mappings/
 │   ├── sre-patterns.yaml         ← Pattern definitions (legacy framework)
 │   └── enabled-patterns.yaml     ← Per-category enable/disable
