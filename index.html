@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRE Standards — Central Gap Report</title>
+<style>
+:root{--fg:#1a1a1a;--muted:#666;--bg:#fafafa;--card:#fff;--line:#e0e0e0;--head:#f0f0f0;--note:#fff8e1;--noteline:#f0d060}
+@media (prefers-color-scheme: dark){:root{--fg:#e6e6e6;--muted:#9a9a9a;--bg:#111417;--card:#1a1e22;--line:#2c333a;--head:#232a31;--note:#2a2517;--noteline:#5a4d1e}}
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:2rem auto;max-width:1200px;padding:0 16px;background:var(--bg);color:var(--fg)}
+h1{font-size:1.4rem;margin-bottom:.2rem} h2{font-size:1.1rem;margin-top:1.6rem}
+.meta{color:var(--muted);font-size:.9em}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:1rem 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:130px}
+.kpi b{font-size:1.3rem;display:block}
+.kpi span{color:var(--muted);font-size:.8em}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.92em}
+td,th{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+th{background:var(--head)}
+ul{margin:0;padding-left:1rem} small{color:var(--muted)}
+code{background:var(--head);padding:0 3px;font-size:.85em;border-radius:3px}
+.note{background:var(--note);border:1px solid var(--noteline);padding:8px 12px;font-size:.9em;margin:1rem 0;border-radius:6px}
+.wrap{overflow-x:auto}
+</style></head><body>
+<h1>SRE Standards — Central Gap Report</h1>
+<p class="meta">Non-blocking, advisory. Latest report collected: 2026-12-29 09:00:04Z</p>
+<div class="kpis">
+  <div class="kpi"><b>1</b><span>products tracked</span></div>
+  <div class="kpi"><b>1</b><span>reports collected</span></div>
+  <div class="kpi"><b>1</b><span>products with open gaps</span></div>
+  <div class="kpi"><b>6</b><span>distinct gap types</span></div>
+</div>
+<div class="note">Each row is the latest report for a product; the sparkline shows the score trend over collected history.
+Findings are what the product's repo <i>does not yet show</i> at commit time — presence ≠ quality; design judgment stays with the engineer.
+Gaps surfaced here are the same artifacts NPI / PRR reviews ask for.</div>
+<h2>Per-product readiness</h2>
+<div class="wrap"><table>
+<tr><th>Product</th><th>Latest score</th><th>Trend</th><th>Reports</th><th>Last report</th><th>Open gaps</th></tr>
+<tr><td><b>payment-service</b><br><small>feature/add-metrics-endpoint@ae28caa · repo</small></td><td style='color:#ef6c00;font-weight:700;white-space:nowrap'>7/13 (53.8%)</td><td><span style='color:#999'>—</span></td><td>1</td><td><small>2026-12-29 09:00:04Z</small></td><td><ul><li><b>graceful_shutdown</b> — No graceful shutdown / SIGTERM handling found</li><li><b>http_timeouts</b> — HTTP/AWS client calls without timeout (can hang indefinitely)<br><code>src/app.py:46</code><br><code>src/app.py:54</code><br><code>src/app.py:70</code></li><li><b>retry_exponential_backoff</b> — External-service calls present but no retry/backoff handling found in repo<br><code>src/app.py</code></li><li><b>dockerfile_present</b> — No Dockerfile found in repo</li><li><b>rollback_plan_doc_present</b> — Deployment/rollback plan doc not found in repo docs</li><li><b>alert_rules_present</b> — No Prometheus alert rule file in this repo (may live in a central monitoring repo)</li></ul></td></tr>
+</table></div>
+<h2>Most common gaps across products (latest report each)</h2>
+<table><tr><th>Check</th><th>Products failing</th></tr><tr><td><code>graceful_shutdown</code></td><td>1 of 1</td></tr><tr><td><code>http_timeouts</code></td><td>1 of 1</td></tr><tr><td><code>retry_exponential_backoff</code></td><td>1 of 1</td></tr><tr><td><code>dockerfile_present</code></td><td>1 of 1</td></tr><tr><td><code>rollback_plan_doc_present</code></td><td>1 of 1</td></tr><tr><td><code>alert_rules_present</code></td><td>1 of 1</td></tr></table>
+</body></html>
