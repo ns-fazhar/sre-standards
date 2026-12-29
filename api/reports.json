@@ -1,5 +1,74 @@
 {
-  "generated_at": "",
-  "products": {},
-  "common_gaps": {}
+  "generated_at": "2026-12-29T10:05:29.111044+00:00",
+  "products": {
+    "demo-notify-svc": {
+      "latest": {
+        "timestamp": "2026-12-29T10:05:24.176411+00:00",
+        "score": {
+          "passed": 30,
+          "failed": 0,
+          "applicable": 30,
+          "pct": 100.0
+        },
+        "branch": "demo/add-sms-channel",
+        "commit": "3496e1a",
+        "mode": "diff",
+        "base": "origin/main",
+        "gaps": [],
+        "report_url": "api/latest/demo-notify-svc.json"
+      },
+      "history": [
+        {
+          "timestamp": "2026-12-29T10:05:24.176411+00:00",
+          "score": {
+            "passed": 30,
+            "failed": 0,
+            "applicable": 30,
+            "pct": 100.0
+          },
+          "report_url": "reports/demo-notify-svc/2026-12-29T10-05-25Z.json"
+        }
+      ]
+    },
+    "demo-orders-api": {
+      "latest": {
+        "timestamp": "2026-12-29T10:05:29.111044+00:00",
+        "score": {
+          "passed": 12,
+          "failed": 4,
+          "applicable": 16,
+          "pct": 75.0
+        },
+        "branch": "demo/add-order-cancel",
+        "commit": "238ac58",
+        "mode": "diff",
+        "base": "origin/main",
+        "gaps": [
+          "http_timeouts",
+          "retry_exponential_backoff",
+          "alert_rules_present",
+          "test_coverage"
+        ],
+        "report_url": "api/latest/demo-orders-api.json"
+      },
+      "history": [
+        {
+          "timestamp": "2026-12-29T10:05:29.111044+00:00",
+          "score": {
+            "passed": 12,
+            "failed": 4,
+            "applicable": 16,
+            "pct": 75.0
+          },
+          "report_url": "reports/demo-orders-api/2026-12-29T10-05-30Z.json"
+        }
+      ]
+    }
+  },
+  "common_gaps": {
+    "http_timeouts": 1,
+    "retry_exponential_backoff": 1,
+    "alert_rules_present": 1,
+    "test_coverage": 1
+  }
 }

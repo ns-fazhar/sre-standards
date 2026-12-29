@@ -20,12 +20,12 @@ code{background:var(--head);padding:0 3px;font-size:.85em;border-radius:3px}
 .wrap{overflow-x:auto}
 </style></head><body>
 <h1>SRE Standards — Central Gap Report</h1>
-<p class="meta">Non-blocking, advisory. Latest report collected: Z</p>
+<p class="meta">Non-blocking, advisory. Latest report collected: 2026-12-29 10:05:29Z</p>
 <div class="kpis">
-  <div class="kpi"><b>0</b><span>products tracked</span></div>
-  <div class="kpi"><b>0</b><span>reports collected</span></div>
-  <div class="kpi"><b>0</b><span>products with open gaps</span></div>
-  <div class="kpi"><b>0</b><span>distinct gap types</span></div>
+  <div class="kpi"><b>2</b><span>products tracked</span></div>
+  <div class="kpi"><b>2</b><span>reports collected</span></div>
+  <div class="kpi"><b>1</b><span>products with open gaps</span></div>
+  <div class="kpi"><b>4</b><span>distinct gap types</span></div>
 </div>
 <div class="note">Each row is the latest report for a product; the sparkline shows the score trend over collected history.
 Findings are what the product's repo <i>does not yet show</i> at commit time — presence ≠ quality; design judgment stays with the engineer.
@@ -33,8 +33,8 @@ Gaps surfaced here are the same artifacts NPI / PRR reviews ask for.</div>
 <h2>Per-product readiness</h2>
 <div class="wrap"><table>
 <tr><th>Product</th><th>Latest score</th><th>Trend</th><th>Reports</th><th>Last report</th><th>Open gaps</th></tr>
-
+<tr><td><b>demo-notify-svc</b><br><small>demo/add-sms-channel@3496e1a · diff vs origin/main</small></td><td style='color:#2e7d32;font-weight:700;white-space:nowrap'>30/30 (100.0%)</td><td><span style='color:#999'>—</span></td><td>1</td><td><small>2026-12-29 10:05:24Z</small></td><td><ul></ul></td></tr><tr><td><b>demo-orders-api</b><br><small>demo/add-order-cancel@238ac58 · diff vs origin/main</small></td><td style='color:#2e7d32;font-weight:700;white-space:nowrap'>12/16 (75.0%)</td><td><span style='color:#999'>—</span></td><td>1</td><td><small>2026-12-29 10:05:29Z</small></td><td><ul><li><b>http_timeouts</b> — HTTP/AWS client calls without timeout (can hang indefinitely)<br><code>src/app.py:32</code><br><code>src/app.py:39</code><br><code>src/app.py:51</code></li><li><b>retry_exponential_backoff</b> — External-service calls present but no retry/backoff handling found in repo<br><code>src/app.py</code></li><li><b>alert_rules_present</b> — No Prometheus alert rule file in this repo (may live in a central monitoring repo)</li><li><b>test_coverage</b> — Changed/new source files without a corresponding test file<br><code>src/app.py</code></li></ul></td></tr>
 </table></div>
 <h2>Most common gaps across products (latest report each)</h2>
-<table><tr><th>Check</th><th>Products failing</th></tr></table>
+<table><tr><th>Check</th><th>Products failing</th></tr><tr><td><code>http_timeouts</code></td><td>1 of 2</td></tr><tr><td><code>retry_exponential_backoff</code></td><td>1 of 2</td></tr><tr><td><code>alert_rules_present</code></td><td>1 of 2</td></tr><tr><td><code>test_coverage</code></td><td>1 of 2</td></tr></table>
 </body></html>
