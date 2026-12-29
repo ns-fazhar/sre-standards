@@ -1,0 +1,327 @@
+{
+  "product": "payment-service",
+  "repo": "/Users/fazhar/github/payment-service",
+  "commit": "57024ca",
+  "branch": "demo/sre-standards-gap",
+  "mode": "diff",
+  "base": "main",
+  "changed_files": [
+    "src/app.py"
+  ],
+  "timestamp": "2026-12-29T09:04:34.932565+00:00",
+  "score": {
+    "passed": 9,
+    "failed": 6,
+    "applicable": 15,
+    "pct": 60.0
+  },
+  "findings": [
+    {
+      "id": "health_readiness",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Health/readiness endpoint or probe path found",
+      "evidence": [
+        "scripts/sre_report.py"
+      ]
+    },
+    {
+      "id": "graceful_shutdown",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Graceful shutdown handling found",
+      "evidence": [
+        "scripts/sre_report.py"
+      ]
+    },
+    {
+      "id": "termination_grace_period",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "resource_leak",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Resource handling patterns look safe",
+      "evidence": []
+    },
+    {
+      "id": "helm_probes_present",
+      "status": "na",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRC Q3.1 / PRR health check",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "helm_resources_present",
+      "status": "na",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRC Q6.1",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "helm_pdb_present",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR acceptable loss",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "helm_hpa_present",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRC Q7.1",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "replicas_min_two",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR acceptable loss / redundancy",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "startup_probe",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRC Q3.1",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "topology_spread_configured",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "pod_anti_affinity_configured",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "priority_class_configured",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "http_timeouts",
+      "status": "fail",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRR Failure Scenarios / cascading failures",
+      "message": "HTTP/AWS client calls without timeout (can hang indefinitely)",
+      "evidence": [
+        "src/app.py:29",
+        "src/app.py:37",
+        "src/app.py:53",
+        "src/app.py:75"
+      ]
+    },
+    {
+      "id": "retry_exponential_backoff",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR Failure Scenarios",
+      "message": "External-service calls present but no retry/backoff handling found in repo",
+      "evidence": [
+        "src/app.py"
+      ]
+    },
+    {
+      "id": "dockerfile_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "No Dockerfile found in repo",
+      "evidence": []
+    },
+    {
+      "id": "dockerfile_base_pinned",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "All Dockerfile base images pinned",
+      "evidence": []
+    },
+    {
+      "id": "dockerignore_present",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "No Dockerfile",
+      "evidence": []
+    },
+    {
+      "id": "image_not_latest",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "No :latest images without digest",
+      "evidence": []
+    },
+    {
+      "id": "deployment_strategy_configured",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRR Deployment Sequence",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "strategy_max_unavailable_zero",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRR Deployment Sequence",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "architecture_docs_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #2 / PRR Architecture Review",
+      "message": "Architecture diagram/doc found",
+      "evidence": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "rollback_plan_doc_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #7 / PRR Deployment Sequence",
+      "message": "Deployment/rollback plan doc not found in repo docs",
+      "evidence": []
+    },
+    {
+      "id": "runbook_link_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #8 / PRC Q9.2",
+      "message": "Runbook / on-call reference found",
+      "evidence": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "metrics_endpoint",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Observability",
+      "question": "PRC Q4.2",
+      "message": "Metrics endpoint / scrape config found",
+      "evidence": [
+        "scripts/sre_report.py"
+      ]
+    },
+    {
+      "id": "alert_rules_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.1",
+      "message": "No Prometheus alert rule file in this repo (may live in a central monitoring repo)",
+      "evidence": []
+    },
+    {
+      "id": "alert_metadata_complete",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.1",
+      "message": "No alert rule files",
+      "evidence": []
+    },
+    {
+      "id": "runbook_linked_to_alerts",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "NPI impl #4",
+      "message": "No alert rule files",
+      "evidence": []
+    },
+    {
+      "id": "servicemonitor_present",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.2",
+      "message": "No Helm chart found",
+      "evidence": []
+    },
+    {
+      "id": "database_migrations",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "NPI data consistency",
+      "message": "No database model files in this change",
+      "evidence": []
+    },
+    {
+      "id": "test_coverage",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI impl #5",
+      "message": "Changed/new source files without a corresponding test file",
+      "evidence": [
+        "src/app.py"
+      ]
+    },
+    {
+      "id": "api_breaking_changes",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI backwards compatibility",
+      "message": "No breaking-change pattern in this diff",
+      "evidence": []
+    }
+  ]
+}

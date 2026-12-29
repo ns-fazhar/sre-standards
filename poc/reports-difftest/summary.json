@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-29T09:04:34.933332+00:00",
+  "products": [
+    {
+      "product": "payment-service",
+      "commit": "57024ca",
+      "score": {
+        "passed": 9,
+        "failed": 6,
+        "applicable": 15,
+        "pct": 60.0
+      },
+      "failures": [
+        "http_timeouts",
+        "retry_exponential_backoff",
+        "dockerfile_present",
+        "rollback_plan_doc_present",
+        "alert_rules_present",
+        "test_coverage"
+      ]
+    }
+  ]
+}
