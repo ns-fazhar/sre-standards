@@ -1,0 +1,320 @@
+{
+  "product": "aicc",
+  "repo": "/Users/fazhar/github/aicc",
+  "commit": "95d3afe",
+  "branch": "develop",
+  "mode": "repo",
+  "base": null,
+  "changed_files": [],
+  "timestamp": "2026-12-29T09:00:03.854974+00:00",
+  "score": {
+    "passed": 15,
+    "failed": 11,
+    "applicable": 26,
+    "pct": 57.7
+  },
+  "findings": [
+    {
+      "id": "health_readiness",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Health/readiness endpoint or probe path found",
+      "evidence": [
+        "cmd/aicc-enricher/main.go"
+      ]
+    },
+    {
+      "id": "graceful_shutdown",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Graceful shutdown handling found",
+      "evidence": [
+        "cmd/aicc-enricher/main.go"
+      ]
+    },
+    {
+      "id": "termination_grace_period",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "No terminationGracePeriodSeconds or preStop drain hook (K8s default 30s applies)",
+      "evidence": [
+        "deployment/aicc-enricher/templates/deployment.yaml",
+        "deployment/aicc-api-service/templates/deployment.yaml"
+      ]
+    },
+    {
+      "id": "resource_leak",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Resource handling patterns look safe",
+      "evidence": []
+    },
+    {
+      "id": "helm_probes_present",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRC Q3.1 / PRR health check",
+      "message": "All Deployment templates define liveness and readiness probes",
+      "evidence": []
+    },
+    {
+      "id": "helm_resources_present",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRC Q6.1",
+      "message": "All Deployment templates define resource requests and limits",
+      "evidence": []
+    },
+    {
+      "id": "helm_pdb_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR acceptable loss",
+      "message": "Chart has Deployment but no PodDisruptionBudget template",
+      "evidence": [
+        "deployment/aicc-enricher",
+        "deployment/aicc-api-service"
+      ]
+    },
+    {
+      "id": "helm_hpa_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRC Q7.1",
+      "message": "HorizontalPodAutoscaler template present",
+      "evidence": []
+    },
+    {
+      "id": "replicas_min_two",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR acceptable loss / redundancy",
+      "message": "Single replica possible (replicas/minReplicas: 1, or default) \u2014 every rollout/pod restart can be an outage",
+      "evidence": [
+        "deployment/aicc-enricher/templates/deployment.yaml (replicas/minReplicas found: [1])",
+        "deployment/aicc-api-service/templates/deployment.yaml (replicas/minReplicas found: [1])"
+      ]
+    },
+    {
+      "id": "startup_probe",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRC Q3.1",
+      "message": "No slow-start liveness without startupProbe",
+      "evidence": []
+    },
+    {
+      "id": "topology_spread_configured",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "No topologySpreadConstraints \u2014 replicas can land on one node/zone",
+      "evidence": [
+        "deployment/aicc-enricher/templates/deployment.yaml",
+        "deployment/aicc-api-service/templates/deployment.yaml"
+      ]
+    },
+    {
+      "id": "pod_anti_affinity_configured",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "No podAntiAffinity \u2014 no co-location protection (topologySpreadConstraints may cover this)",
+      "evidence": [
+        "deployment/aicc-enricher/templates/deployment.yaml",
+        "deployment/aicc-api-service/templates/deployment.yaml"
+      ]
+    },
+    {
+      "id": "priority_class_configured",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "priorityClassName present",
+      "evidence": []
+    },
+    {
+      "id": "http_timeouts",
+      "status": "fail",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRR Failure Scenarios / cascading failures",
+      "message": "HTTP/AWS client calls without timeout (can hang indefinitely)",
+      "evidence": [
+        "enricher/notification/notification.go: AWS SDK config without HTTP client timeout",
+        "enricher/processor/kafka.go: AWS SDK config without HTTP client timeout",
+        "enricher/healthcheck/sqs.go: AWS SDK config without HTTP client timeout",
+        "enricher/healthcheck/s3.go: AWS SDK config without HTTP client timeout",
+        "ft/enricher/helpers/aws.go: AWS SDK config without HTTP client timeout"
+      ]
+    },
+    {
+      "id": "retry_exponential_backoff",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR Failure Scenarios",
+      "message": "Retry/backoff handling found (presence of a library \u2260 correct policy)",
+      "evidence": [
+        "enricher/notification/notification.go"
+      ]
+    },
+    {
+      "id": "dockerfile_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "Dockerfile present",
+      "evidence": [
+        "Dockerfile"
+      ]
+    },
+    {
+      "id": "dockerfile_base_pinned",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "All Dockerfile base images pinned",
+      "evidence": []
+    },
+    {
+      "id": "dockerignore_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "Dockerfile present but .dockerignore missing",
+      "evidence": []
+    },
+    {
+      "id": "image_not_latest",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "No :latest images without digest",
+      "evidence": []
+    },
+    {
+      "id": "deployment_strategy_configured",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRR Deployment Sequence",
+      "message": "No explicit rollout strategy (K8s default RollingUpdate applies)",
+      "evidence": [
+        "deployment/aicc-enricher/templates/deployment.yaml",
+        "deployment/aicc-api-service/templates/deployment.yaml"
+      ]
+    },
+    {
+      "id": "strategy_max_unavailable_zero",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRR Deployment Sequence",
+      "message": "maxUnavailable not declared (K8s default 25% of pods)",
+      "evidence": [
+        "deployment/aicc-enricher/templates/deployment.yaml",
+        "deployment/aicc-api-service/templates/deployment.yaml"
+      ]
+    },
+    {
+      "id": "architecture_docs_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #2 / PRR Architecture Review",
+      "message": "Architecture diagram/doc found",
+      "evidence": [
+        "README.md",
+        "CLAUDE.md",
+        ".claude/agents/domain-review-consolidator.md"
+      ]
+    },
+    {
+      "id": "rollback_plan_doc_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #7 / PRR Deployment Sequence",
+      "message": "Deployment/rollback plan doc not found in repo docs",
+      "evidence": []
+    },
+    {
+      "id": "runbook_link_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #8 / PRC Q9.2",
+      "message": "Runbook / on-call reference not found in repo docs",
+      "evidence": []
+    },
+    {
+      "id": "metrics_endpoint",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Observability",
+      "question": "PRC Q4.2",
+      "message": "Metrics endpoint / scrape config found",
+      "evidence": [
+        "cmd/aicc-enricher/main.go"
+      ]
+    },
+    {
+      "id": "alert_rules_present",
+      "status": "fail",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.1",
+      "message": "No Prometheus alert rule file in this repo (may live in a central monitoring repo)",
+      "evidence": []
+    },
+    {
+      "id": "alert_metadata_complete",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.1",
+      "message": "No alert rule files",
+      "evidence": []
+    },
+    {
+      "id": "runbook_linked_to_alerts",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "NPI impl #4",
+      "message": "No alert rule files",
+      "evidence": []
+    },
+    {
+      "id": "servicemonitor_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.2",
+      "message": "ServiceMonitor template present",
+      "evidence": []
+    }
+  ]
+}
