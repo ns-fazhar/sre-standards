@@ -59,32 +59,56 @@ jobs:
           echo "$REPORT_B64" | base64 -d | gunzip > "reports-repo/reports/$PRODUCT/$STAMP.json"
           echo "Stored reports/$PRODUCT/$STAMP.json"
 
-      - name: Build dashboard (dashboard.html + index.html)
-        run: python3 main/poc/build_dashboard.py reports-repo
-
-      - name: Commit and push reports branch
+      - name: Commit report JSON and push (rebase-retry)
         run: |
           set -euo pipefail
           cd reports-repo
-          git add -A
+          git add reports/
           if git diff --cached --quiet; then
-            echo "No changes to publish"
+            echo "No new report to store"
+            exit 0
+          fi
+          git commit -m "Add SRE Standards report"
+          # Concurrent dispatches may race on the branch — JSON files never
+          # conflict, so a plain rebase-retry is enough.
+          for i in 1 2 3 4 5; do
+            if git push origin reports; then
+              echo "pushed report (attempt $i)"
+              exit 0
+            fi
+            echo "push rejected — rebasing (attempt $i)"
+            git pull --rebase origin reports
+          done
+          echo "failed to push report after retries"
+          exit 1
+
+      - name: Build and publish dashboard (rebuild on conflict)
+        run: |
+          set -euo pipefail
+          cd reports-repo
+          git pull --rebase origin reports
+          python3 ../main/poc/build_dashboard.py . >/dev/null
+          git add dashboard.html index.html
+          if git diff --cached --quiet; then
+            echo "Dashboard already up to date"
             exit 0
           fi
           git commit -m "Update SRE Standards report dashboard"
-          # Concurrent dispatches may race on the branch — rebase and retry.
+          # dashboard.html/index.html are generated — on conflict, discard our
+          # version and rebuild from the latest reports branch state.
           for i in 1 2 3 4 5; do
             if git push origin reports; then
-              echo "pushed (attempt $i)"
+              echo "pushed dashboard (attempt $i)"
               exit 0
             fi
-            echo "push rejected — rebasing on latest reports branch (attempt $i)"
-            git pull --rebase origin reports
+            echo "push rejected — rebuilding dashboard on latest reports (attempt $i)"
+            git fetch origin reports
+            git reset --hard origin/reports
             python3 ../main/poc/build_dashboard.py . >/dev/null
-            git add -A
+            git add dashboard.html index.html
             if ! git diff --cached --quiet; then
               git commit -m "Update SRE Standards report dashboard"
             fi
           done
-          echo "failed to push after retries"
+          echo "failed to push dashboard after retries"
           exit 1
