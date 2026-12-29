@@ -1,0 +1,131 @@
+name: SRE Standards Report (Reusable)
+
+# Non-blocking, advisory gap report at PR time.
+# Services reference this workflow @main — zero-sync: the report script always
+# comes from the central sre-standards repo, nothing is vendored.
+#
+# Usage in a service repo (.github/workflows/sre-standards-report.yml):
+#
+#   name: SRE Standards Report
+#   on:
+#     pull_request:
+#       branches: [main, develop]
+#   jobs:
+#     report:
+#       permissions:
+#         contents: read
+#         pull-requests: write
+#       uses: ns-fazhar/sre-standards/.github/workflows/sre-standards-report.yml@main
+
+on:
+  workflow_call:
+    inputs:
+      base_branch:
+        description: 'Base branch to diff against (defaults to the PR base branch)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  report:
+    name: SRE Standards gap report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout service repository (full history for diff mode)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout SRE standards (central repo, always @main)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/sre-standards
+          path: .sre-standards
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Determine base ref
+        id: base
+        run: |
+          BASE="${{ inputs.base_branch }}"
+          if [ -z "$BASE" ]; then
+            BASE="${{ github.base_ref }}"
+          fi
+          if [ -z "$BASE" ]; then
+            BASE="main"
+          fi
+          echo "base=origin/$BASE" >> "$GITHUB_OUTPUT"
+
+      - name: Run SRE Standards report
+        run: |
+          python3 .sre-standards/poc/sre_report.py --repo . --base "${{ steps.base.outputs.base }}" --out sre-report
+
+      - name: Build PR comment body
+        run: |
+          python3 - > comment.md <<'PYEOF'
+          import glob, json
+          paths = [p for p in glob.glob('sre-report/*.json') if not p.endswith('summary.json')]
+          r = json.load(open(paths[0]))
+          s = r['score']
+          changed = len(r.get('changed_files') or [])
+          lines = [
+              "<!-- sre-standards-report -->",
+              "## SRE Standards — commit-time gap report",
+              "",
+              f"**{r['product']}** · `{r['branch']}@{r['commit']}` · diff mode vs `{r['base']}` · {changed} changed file(s)",
+              "",
+              f"**Score: {s['passed']}/{s['applicable']} checks passing ({s['pct']}%)** — advisory, non-blocking",
+              "",
+          ]
+          fails = [f for f in r['findings'] if f['status'] == 'fail']
+          if fails:
+              lines += [
+                  f"**{len(fails)} open gap(s):**",
+                  "",
+                  "| Check | Severity | Standard | Finding | Evidence |",
+                  "|---|---|---|---|---|",
+              ]
+              for f in fails:
+                  ev = "<br>".join("`" + e.replace("|", "/") + "`" for e in f['evidence'][:3])
+                  msg = f['message'].replace("|", "/")
+                  lines.append(f"| `{f['id']}` | {f['severity']} | {f['standard']} | {msg} | {ev} |")
+          else:
+              lines += ["✅ No gaps found."]
+          lines += [
+              "",
+              "_Non-blocking advisory report (SRE Standards PoC). Presence ≠ quality — design judgment stays with the engineer. Findings are also recorded centrally by product._",
+          ]
+          print("\n".join(lines))
+          PYEOF
+          cat comment.md
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sre-standards-report
+          path: sre-report/
+
+      - name: Post/update PR comment (single, always latest)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          COMMENT_ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" \
+            --jq '[.[] | select(.body | startswith("<!-- sre-standards-report -->"))][0].id // empty')
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID" -F body=@comment.md
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@comment.md
+          fi

@@ -49,58 +49,34 @@ Output:
 - `sre-report/summary.json` — one-line-per-product roll-up
 - stdout — the human-readable report: score + PASS/FAIL per check with severity, standard, question, evidence
 
-### 2. Run it on every PR (non-blocking comment)
+### 2. Run it on every PR (non-blocking comment) — one workflow file, zero sync
 
-Copy `.github/workflows/sre-standards-report.yml` into your service repo (it needs `scripts/sre_report.py` in the repo — vendor the script or fetch it in a checkout step). On each PR it:
-
-1. checks out with full history and runs `scripts/sre_report.py --repo . --base origin/<base> --out sre-report`
-2. uploads the JSON report as an artifact
-3. posts/updates **one** PR comment with the latest report (found by the `<!-- sre-standards-report -->` marker)
-
-A working reference is in `ns-fazhar/payment-service` (workflow + `scripts/sre_report.py`; demo PR #5).
+Add **one** workflow file to your service repo:
 
 ```yaml
-name: SRE Standards Report (PoC)
+# .github/workflows/sre-standards-report.yml
+name: SRE Standards Report
 
 on:
   pull_request:
     branches: [main, develop]
-  workflow_dispatch:
-    inputs:
-      base_branch:
-        default: 'main'
-        type: string
-
-permissions:
-  contents: read
-  pull-requests: write
 
 jobs:
   report:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install pyyaml
-      - name: Determine base ref
-        id: base
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "base=origin/${{ inputs.base_branch || 'main' }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "base=origin/${{ github.event.pull_request.base.ref }}" >> "$GITHUB_OUTPUT"
-          fi
-      - run: python3 scripts/sre_report.py --repo . --base "${{ steps.base.outputs.base }}" --out sre-report
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sre-standards-report
-          path: sre-report/
-      # ... build comment.md from the JSON and post/update the PR comment (see payment-service for the full file)
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ns-fazhar/sre-standards/.github/workflows/sre-standards-report.yml@main
 ```
+
+That's it — no script to copy. The reusable workflow checks out the central
+`sre-standards@main` repo itself, runs `poc/sre_report.py` in diff mode vs the
+PR base branch, uploads the JSON report as an artifact, and posts/updates
+**one** PR comment with the latest report (found by the
+`<!-- sre-standards-report -->` marker). Updates to the script propagate
+automatically — the file in your service repo never changes.
+
+A working reference is `ns-fazhar/payment-service` (demo PR #5).
 
 ### 3. Central dashboard
 
@@ -274,7 +250,8 @@ sre-standards/
 ├── templates/
 │   └── service-sre-checks.yml    ← Copy into a service repo
 ├── .github/workflows/
-│   ├── sre-standard-checks.yml   ← Reusable workflow (services reference @main)
+│   ├── sre-standards-report.yml  ← Reusable workflow for the gap report (services reference @main)
+│   ├── sre-standard-checks.yml   ← Reusable workflow (legacy framework)
 │   ├── sre-checks-reusable.yml
 │   └── npi-checks-manual.yml
 ├── docs/patterns/                ← Pattern detection documentation
