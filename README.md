@@ -31,25 +31,7 @@ Both layers are **advisory and non-blocking**: they surface gaps with evidence a
 
 ## Quick start — service owners
 
-### 1. Run the report locally
-
-```bash
-# Whole-repo scan
-python3 poc/sre_report.py --repo /path/to/your-service --out sre-report
-
-# Diff mode (commit-time): also runs the 3 change-scoped checks
-python3 poc/sre_report.py --repo . --base main --out sre-report
-```
-
-Requirements: Python 3.9+ and PyYAML (`pip install pyyaml`; without it, YAML-based checks fall back to regex).
-Exit code is always 0 — the report is advisory.
-
-Output:
-- `sre-report/<repo>.json` — machine-readable result (for the central dashboard)
-- `sre-report/summary.json` — one-line-per-product roll-up
-- stdout — the human-readable report: score + PASS/FAIL per check with severity, standard, question, evidence
-
-### 2. Run it on every PR (non-blocking comment) — one workflow file, zero sync
+### 1. Run it on every PR (CI) — one workflow file, zero sync
 
 Add **one** workflow file to your service repo:
 
@@ -76,7 +58,26 @@ PR base branch, uploads the JSON report as an artifact, and posts/updates
 `<!-- sre-standards-report -->` marker). Updates to the script propagate
 automatically — the file in your service repo never changes.
 
-A working reference is `ns-fazhar/payment-service` (demo PR #5).
+A working reference is `ns-fazhar/payment-service` (demo PR #5). Demo repos
+using it: `demo-orders-api`, `demo-notify-svc`.
+
+### 2. Run the report locally — optional (if you don't want to use CI)
+
+```bash
+# Whole-repo scan
+python3 poc/sre_report.py --repo /path/to/your-service --out sre-report
+
+# Diff mode (commit-time): also runs the 3 change-scoped checks
+python3 poc/sre_report.py --repo . --base main --out sre-report
+```
+
+Requirements: Python 3.9+ and PyYAML (`pip install pyyaml`; without it, YAML-based checks fall back to regex).
+Exit code is always 0 — the report is advisory.
+
+Output:
+- `sre-report/<repo>.json` — machine-readable result (for the central dashboard)
+- `sre-report/summary.json` — one-line-per-product roll-up
+- stdout — the human-readable report: score + PASS/FAIL per check with severity, standard, question, evidence
 
 ### 3. Central reporting (GitHub Pages) — optional, no hosting, no secrets in service repos
 
@@ -263,7 +264,24 @@ Most common gaps: `alert_rules_present` (6/6), `topology_spread_configured` / `p
 - **Presence ≠ quality** — doc checks verify an artifact exists, not that it is good; `retry_exponential_backoff` verifies a retry/backoff mechanism exists, not that the policy is right.
 - **Deterministic only** — no agent judgment in the findings.
 - **Alert rules** usually live in a central monitoring repo; run the alert checks against that repo too (verified against `prism/alerts/prod`).
-- **Not yet covered** (planned for an agent-assisted later scope): circuit-breaker usage, timeout/retry value sanity, config-validation semantics, feature-flag code detection, doc quality, SLO/golden-signal quality.
+- **Not yet covered** — see [Planned: AI-agent checks](#planned-ai-agent-checks-later-scope) below.
+
+### Planned — AI-agent checks (later scope)
+
+The current report is deliberately **script-only** (deterministic, high-confidence). The following checks need judgment or semantics and are planned as a separate, **agent-assisted** later scope — not part of the current demo:
+
+| Planned check | Why an agent is needed |
+|---|---|
+| Circuit breaker usage | Flag libraries vary across teams (resilience4j, Polly, gobreaker, pybreaker…) — detecting real protection needs semantic reading, not a regex |
+| Timeout / retry / backoff value sanity | Is the timeout or backoff actually reasonable for this call (e.g. 30s on a user-facing request)? |
+| `config_validation` semantics | Is config meaningfully validated at startup, not just parsed? |
+| Feature-flag detection | Is new customer-facing code actually behind a flag? Flag-system variance (85% confidence script, warning) |
+| Documentation quality | Architecture, failure-mode/FMEA, rollback plan, runbook, capacity — scripts check presence only; quality needs review |
+| SLO / golden-signal quality | Are the SLIs in `sli_definitions` meaningful and the targets defensible? |
+| `request_id_propagation`, `central_logging`, `duration_metrics`, `metrics_instrumentation` | Medium-confidence patterns (75–92%) that produce false positives without contextual reasoning |
+| Partial-degradation / capability-health analysis | Reasoning over service behavior to detect partial outages (a service fine on 3 of 4 capabilities) |
+
+When added, agents would run *on top of* the deterministic report — the script findings stay as the base evidence, and agent findings are labelled separately. Excluded entirely (covered by SonarQube / removed by choice): hardcoded secrets, SQL injection, CI test detection, NPI design-doc presence checks.
 
 ---
 
