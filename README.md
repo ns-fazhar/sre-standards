@@ -101,15 +101,17 @@ service PR CI run ──► uploads artifact `sre-standards-report` (stays in th
 - It only collects CI-produced artifacts — it never scans repo code. (GitHub artifacts expire after 90 days; history is preserved because collected reports are committed to the `reports` branch.)
 - GitHub Pages serves the `reports` branch root — the dashboard URL is `https://ns-fazhar.github.io/sre-standards/`.
 
-**Setup**
-1. Add the service repo to `poc/report-sources.txt` (one `owner/name` per line) and push to `main`.
-2. Auth for private service repos: the collector uses its own `GITHUB_TOKEN`, which can read **public** service repos. For **private** service repos, create a **read-only** fine-grained PAT (repository access: the service repos; permission: **Actions: Read-only**; Metadata: Read-only is auto) and store it as `REPORT_READ_TOKEN` in **this repo only**:
+**Setup — public service repos (the standard, zero-token setup)**
+1. Add the service repo to `poc/report-sources.txt` (one `owner/name` per line) and update `main` (via PR — main is protected).
+2. That's all. The collector uses its own `GITHUB_TOKEN`, which can read artifacts of **public** service repos — no PAT, no secret, nothing to configure in either repo. The demo repos (`demo-orders-api`, `demo-notify-svc`) and `payment-service` work this way.
+
+**Only if a service repo is private** — create a **read-only** fine-grained PAT (repository access: the private service repos; permission: **Actions: Read-only**; Metadata: Read-only is auto) and store it as `REPORT_READ_TOKEN` in **this repo only**:
 
 ```bash
 gh secret set REPORT_READ_TOKEN -R ns-fazhar/sre-standards
 ```
 
-No secret or token ever goes into a service repo. Without `REPORT_READ_TOKEN`, private repos are skipped with a warning and public repos still work.
+Without `REPORT_READ_TOKEN`, private repos are skipped with a warning while public repos keep working. No secret or token ever goes into a service repo.
 
 **Querying the reports via API** — the collected JSONs are static files on the `reports` branch, so they're callable over HTTP from the same GitHub Pages site (no server; "GitHub as the hosting hack"):
 
