@@ -116,7 +116,7 @@ jobs:
           cd reports-repo
           git pull --rebase origin reports
           python3 ../main/poc/build_dashboard.py . >/dev/null
-          git add dashboard.html index.html
+          git add dashboard.html index.html api
           if git diff --cached --quiet; then
             echo "Dashboard already up to date"
             exit 0
@@ -133,7 +133,7 @@ jobs:
             git fetch origin reports
             git reset --hard origin/reports
             python3 ../main/poc/build_dashboard.py . >/dev/null
-            git add dashboard.html index.html
+            git add dashboard.html index.html api
             if ! git diff --cached --quiet; then
               git commit -m "Update SRE Standards report dashboard"
             fi

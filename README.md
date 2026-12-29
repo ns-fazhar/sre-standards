@@ -110,13 +110,49 @@ gh secret set REPORT_READ_TOKEN -R ns-fazhar/sre-standards
 
 No secret or token ever goes into a service repo. Without `REPORT_READ_TOKEN`, private repos are skipped with a warning and public repos still work.
 
+**Querying the reports via API** — the collected JSONs are static files on the `reports` branch, so they're callable over HTTP from the same GitHub Pages site (no server; "GitHub as the hosting hack"):
+
+| Endpoint | What it returns |
+|---|---|
+| `https://ns-fazhar.github.io/sre-standards/api/reports.json` | Index: every product's latest score/gaps + history links + common gaps |
+| `https://ns-fazhar.github.io/sre-standards/api/latest/<product>.json` | Full latest report JSON for one product |
+| `https://ns-fazhar.github.io/sre-standards/reports/<product>/<timestamp>.json` | Any historical report JSON |
+| `https://raw.githubusercontent.com/ns-fazhar/sre-standards/reports/api/reports.json` | Raw fallback (works even if Pages is down) |
+| `https://api.github.com/repos/ns-fazhar/sre-standards/contents/reports?ref=reports` | GitHub Contents API listing of all collected reports |
+
+```bash
+curl -s https://ns-fazhar.github.io/sre-standards/api/reports.json | jq '.products | keys'
+curl -s https://ns-fazhar.github.io/sre-standards/api/latest/payment-service.json | jq '.score'
+```
+
+`api/reports.json` shape:
+```json
+{
+  "generated_at": "2026-12-29T09:06:21Z",
+  "products": {
+    "payment-service": {
+      "latest": {
+        "timestamp": "...", "score": {"passed": 9, "failed": 6, "applicable": 15, "pct": 60.0},
+        "branch": "demo/...", "commit": "...", "mode": "diff", "base": "origin/main",
+        "gaps": ["http_timeouts", "test_coverage"],
+        "report_url": "api/latest/payment-service.json"
+      },
+      "history": [
+        {"timestamp": "...", "score": {"pct": 66.7}, "report_url": "reports/payment-service/2026-12-29T09-03-50Z.json"}
+      ]
+    }
+  },
+  "common_gaps": {"alert_rules_present": 1}
+}
+```
+
 **Local dashboard** — the same builder works on any folder of collected reports:
 
 ```bash
 python3 poc/build_dashboard.py <reports_dir>
 ```
 
-It scans `<reports_dir>` recursively (excluding `summary.json`), groups reports by product, and writes `dashboard.html` + `index.html`: KPI tiles, per-product latest score with trend sparkline over collected history, open gaps with evidence, and most-common-gaps across products. Works offline, no dependencies.
+It scans `<reports_dir>` recursively (excluding `summary.json`), groups reports by product, and writes `dashboard.html` + `index.html` (KPI tiles, per-product latest score with trend sparkline over collected history, open gaps with evidence, most-common-gaps across products) plus the static API files `api/reports.json` and `api/latest/<product>.json`. Works offline, no dependencies.
 
 ### Legacy: pattern framework checks
 
