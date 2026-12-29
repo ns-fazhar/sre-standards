@@ -1,19 +1,20 @@
 name: SRE Report Collector
 
-# Central reporting (Option A): collects report JSONs dispatched by service PR runs,
-# rebuilds the dashboard on the `reports` branch, and GitHub Pages serves it at
-# https://ns-fazhar.github.io/sre-standards/
+# Central reporting (Option B — artifact pull, no secrets in service repos):
+# The collector pulls the `sre-standards-report` artifact produced by each PR CI run
+# of the registered service repos (see poc/report-sources.txt), stores it on the
+# `reports` branch, and rebuilds the dashboard served by GitHub Pages:
+#   https://ns-fazhar.github.io/sre-standards/
 #
-# Triggered by:
-#   - repository_dispatch (event_type: sre-report) from the reusable report workflow
-#   - schedule: daily rebuild of the dashboard from collected history
-#   - workflow_dispatch: manual rebuild
+# Only CI-produced reports are collected — the collector never scans repo code.
+#
+# Auth: uses this repo's GITHUB_TOKEN by default (works for public service repos).
+# For private service repos, set a READ-ONLY fine-grained PAT (Actions: read,
+# Metadata: read) as the REPORT_READ_TOKEN secret in THIS repo only.
 
 on:
-  repository_dispatch:
-    types: [sre-report]
   schedule:
-    - cron: '15 1 * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,10 +22,10 @@ permissions:
 
 jobs:
   collect:
-    name: Collect report and publish dashboard
+    name: Collect report artifacts and publish dashboard
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout sre-standards main (dashboard builder)
+      - name: Checkout sre-standards main (dashboard builder + sources)
         uses: actions/checkout@v4
         with:
           path: main
@@ -43,21 +44,46 @@ jobs:
             git -C reports-repo remote add origin "$REMOTE"
           fi
 
-      - name: Store dispatched report
-        if: github.event_name == 'repository_dispatch'
+      - name: Pull new report artifacts from registered repos
         env:
-          PRODUCT: ${{ github.event.client_payload.product }}
-          REPORT_B64: ${{ github.event.client_payload.report_b64 }}
+          GH_TOKEN: ${{ secrets.REPORT_READ_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          if [ -z "$PRODUCT" ] || [ -z "$REPORT_B64" ]; then
-            echo "Missing product/report_b64 in dispatch payload"; exit 1
-          fi
-          PRODUCT="$(printf '%s' "$PRODUCT" | tr -c 'a-zA-Z0-9._-' '-')"
-          STAMP="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
-          mkdir -p "reports-repo/reports/$PRODUCT"
-          echo "$REPORT_B64" | base64 -d | gunzip > "reports-repo/reports/$PRODUCT/$STAMP.json"
-          echo "Stored reports/$PRODUCT/$STAMP.json"
+          while IFS= read -r line; do
+            repo="$(printf '%s' "$line" | sed 's/#.*//' | xargs)"
+            [ -z "$repo" ] && continue
+            product="$(basename "$repo")"
+            echo "== $repo"
+            list_file="$(mktemp)"
+            if ! gh api "repos/$repo/actions/artifacts?name=sre-standards-report&per_page=100" \
+                --jq '.artifacts[] | select(.expired == false) | "\(.id) \(.created_at)"' > "$list_file" 2>/dev/null; then
+              echo "  warning: cannot read artifacts for $repo (private repo: set REPORT_READ_TOKEN with Actions: read, or make the repo public)"
+              rm -f "$list_file"
+              continue
+            fi
+            while read -r art_id created_at; do
+              [ -z "$art_id" ] && continue
+              stamp="$(printf '%s' "$created_at" | tr ':' '-')"
+              dest="reports-repo/reports/$product/$stamp.json"
+              if [ -f "$dest" ]; then
+                continue
+              fi
+              tmp="$(mktemp -d)"
+              if gh api "repos/$repo/actions/artifacts/$art_id/zip" > "$tmp/artifact.zip" 2>/dev/null \
+                  && unzip -q "$tmp/artifact.zip" -d "$tmp/x" 2>/dev/null; then
+                json="$(find "$tmp/x" -name '*.json' ! -name 'summary.json' | head -1)"
+                if [ -n "$json" ]; then
+                  mkdir -p "reports-repo/reports/$product"
+                  cp "$json" "$dest"
+                  echo "  collected artifact $art_id -> reports/$product/$stamp.json"
+                fi
+              else
+                echo "  warning: failed to download artifact $art_id from $repo"
+              fi
+              rm -rf "$tmp"
+            done < "$list_file"
+            rm -f "$list_file"
+          done < main/poc/report-sources.txt
 
       - name: Commit report JSON and push (rebase-retry)
         run: |
@@ -71,8 +97,8 @@ jobs:
             exit 0
           fi
           git commit -m "Add SRE Standards report"
-          # Concurrent dispatches may race on the branch — JSON files never
-          # conflict, so a plain rebase-retry is enough.
+          # Concurrent runs may race on the branch — JSON files never conflict,
+          # so a plain rebase-retry is enough.
           for i in 1 2 3 4 5; do
             if git push origin reports; then
               echo "pushed report (attempt $i)"
