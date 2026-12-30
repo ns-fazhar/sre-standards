@@ -27,7 +27,9 @@ SEV_WARNING = "warning"
 # helpers
 # ---------------------------------------------------------------------------
 
-def walk(root, exts=None, skip_dirs=(".git", "node_modules", "vendor", "dist")):
+# .sre-standards/ is the central repo checkout the reusable workflow places inside
+# the service workspace — it is never part of the service being scanned.
+def walk(root, exts=None, skip_dirs=(".git", "node_modules", "vendor", "dist", ".sre-standards")):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip_dirs]
         for f in filenames:
