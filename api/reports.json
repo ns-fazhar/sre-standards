@@ -63,12 +63,78 @@
           "report_url": "reports/demo-orders-api/2026-12-29T10-05-30Z.json"
         }
       ]
+    },
+    "payment-service": {
+      "latest": {
+        "timestamp": "2026-12-29T09:17:45.189848+00:00",
+        "score": {
+          "passed": 10,
+          "failed": 5,
+          "applicable": 15,
+          "pct": 66.7
+        },
+        "branch": "demo/sre-standards-gap",
+        "commit": "f20ce8d",
+        "mode": "diff",
+        "base": "origin/main",
+        "gaps": [
+          "http_timeouts",
+          "retry_exponential_backoff",
+          "dockerfile_present",
+          "alert_rules_present",
+          "test_coverage"
+        ],
+        "report_url": "api/latest/payment-service.json"
+      },
+      "history": [
+        {
+          "timestamp": "2026-12-29T09:03:49.546871+00:00",
+          "score": {
+            "passed": 10,
+            "failed": 5,
+            "applicable": 15,
+            "pct": 66.7
+          },
+          "report_url": "reports/payment-service/2026-12-29T09-03-50Z.json"
+        },
+        {
+          "timestamp": "2026-12-29T09:05:07.495177+00:00",
+          "score": {
+            "passed": 9,
+            "failed": 6,
+            "applicable": 15,
+            "pct": 60.0
+          },
+          "report_url": "reports/payment-service/2026-12-29T09-05-08Z.json"
+        },
+        {
+          "timestamp": "2026-12-29T09:06:20.370063+00:00",
+          "score": {
+            "passed": 9,
+            "failed": 6,
+            "applicable": 15,
+            "pct": 60.0
+          },
+          "report_url": "reports/payment-service/2026-12-29T09-06-21Z.json"
+        },
+        {
+          "timestamp": "2026-12-29T09:17:45.189848+00:00",
+          "score": {
+            "passed": 10,
+            "failed": 5,
+            "applicable": 15,
+            "pct": 66.7
+          },
+          "report_url": "reports/payment-service/2026-12-29T09-17-45Z.json"
+        }
+      ]
     }
   },
   "common_gaps": {
-    "http_timeouts": 1,
-    "retry_exponential_backoff": 1,
-    "alert_rules_present": 1,
-    "test_coverage": 1
+    "http_timeouts": 2,
+    "retry_exponential_backoff": 2,
+    "alert_rules_present": 2,
+    "test_coverage": 2,
+    "dockerfile_present": 1
   }
 }
