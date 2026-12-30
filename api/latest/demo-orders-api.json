@@ -8,12 +8,12 @@
   "changed_files": [
     "src/app.py"
   ],
-  "timestamp": "2026-12-29T10:05:29.111044+00:00",
+  "timestamp": "2026-12-30T08:24:46.478318+00:00",
   "score": {
-    "passed": 12,
-    "failed": 4,
+    "passed": 9,
+    "failed": 7,
     "applicable": 16,
-    "pct": 75.0
+    "pct": 56.2
   },
   "findings": [
     {
@@ -29,14 +29,12 @@
     },
     {
       "id": "graceful_shutdown",
-      "status": "pass",
+      "status": "fail",
       "severity": "warning",
       "standard": "Reliability",
       "question": "PRR Failure Scenarios",
-      "message": "Graceful shutdown handling found",
-      "evidence": [
-        ".sre-standards/poc/sre_report.py"
-      ]
+      "message": "No graceful shutdown / SIGTERM handling found",
+      "evidence": []
     },
     {
       "id": "termination_grace_period",
@@ -230,25 +228,21 @@
     },
     {
       "id": "rollback_plan_doc_present",
-      "status": "pass",
+      "status": "fail",
       "severity": "warning",
       "standard": "Operability",
       "question": "NPI doc #7 / PRR Deployment Sequence",
-      "message": "Deployment/rollback plan doc found",
-      "evidence": [
-        ".sre-standards/skills/npi.md"
-      ]
+      "message": "Deployment/rollback plan doc not found in repo docs",
+      "evidence": []
     },
     {
       "id": "runbook_link_present",
-      "status": "pass",
+      "status": "fail",
       "severity": "warning",
       "standard": "Operability",
       "question": "NPI doc #8 / PRC Q9.2",
-      "message": "Runbook / on-call reference found",
-      "evidence": [
-        ".sre-standards/skills/sre-checks.md"
-      ]
+      "message": "Runbook / on-call reference not found in repo docs",
+      "evidence": []
     },
     {
       "id": "metrics_endpoint",
@@ -327,5 +321,5 @@
       "evidence": []
     }
   ],
-  "_path": "./reports/demo-orders-api/2026-12-29T10-05-30Z.json"
+  "_path": "./reports/demo-orders-api/2026-12-30T08-24-47Z.json"
 }

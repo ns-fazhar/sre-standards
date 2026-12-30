@@ -6,14 +6,17 @@
   "mode": "diff",
   "base": "origin/main",
   "changed_files": [
+    ".github/workflows/sre-standards-report.yml",
+    "DEMO-GUIDE.md",
+    "README.md",
     "src/app.py"
   ],
-  "timestamp": "2026-12-29T09:17:45.189848+00:00",
+  "timestamp": "2026-12-30T08:24:49.590233+00:00",
   "score": {
-    "passed": 10,
-    "failed": 5,
+    "passed": 7,
+    "failed": 8,
     "applicable": 15,
-    "pct": 66.7
+    "pct": 46.7
   },
   "findings": [
     {
@@ -24,19 +27,17 @@
       "question": "PRR Failure Scenarios",
       "message": "Health/readiness endpoint or probe path found",
       "evidence": [
-        ".sre-standards/poc/sre_report.py"
+        "src/app.py"
       ]
     },
     {
       "id": "graceful_shutdown",
-      "status": "pass",
+      "status": "fail",
       "severity": "warning",
       "standard": "Reliability",
       "question": "PRR Failure Scenarios",
-      "message": "Graceful shutdown handling found",
-      "evidence": [
-        ".sre-standards/poc/sre_report.py"
-      ]
+      "message": "No graceful shutdown / SIGTERM handling found",
+      "evidence": []
     },
     {
       "id": "termination_grace_period",
@@ -229,14 +230,12 @@
     },
     {
       "id": "rollback_plan_doc_present",
-      "status": "pass",
+      "status": "fail",
       "severity": "warning",
       "standard": "Operability",
       "question": "NPI doc #7 / PRR Deployment Sequence",
-      "message": "Deployment/rollback plan doc found",
-      "evidence": [
-        ".sre-standards/skills/npi.md"
-      ]
+      "message": "Deployment/rollback plan doc not found in repo docs",
+      "evidence": []
     },
     {
       "id": "runbook_link_present",
@@ -246,20 +245,17 @@
       "question": "NPI doc #8 / PRC Q9.2",
       "message": "Runbook / on-call reference found",
       "evidence": [
-        "README.md",
-        ".sre-standards/skills/sre-checks.md"
+        "README.md"
       ]
     },
     {
       "id": "metrics_endpoint",
-      "status": "pass",
+      "status": "fail",
       "severity": "blocking",
       "standard": "Observability",
       "question": "PRC Q4.2",
-      "message": "Metrics endpoint / scrape config found",
-      "evidence": [
-        ".sre-standards/poc/sre_report.py"
-      ]
+      "message": "No metrics endpoint or scrape config found",
+      "evidence": []
     },
     {
       "id": "alert_rules_present",
@@ -327,5 +323,5 @@
       "evidence": []
     }
   ],
-  "_path": "./reports/payment-service/2026-12-29T09-17-45Z.json"
+  "_path": "./reports/payment-service/2026-12-30T08-24-50Z.json"
 }

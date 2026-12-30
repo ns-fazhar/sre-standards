@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T10:05:29.111044+00:00",
+  "generated_at": "2026-12-30T08:24:49.590233+00:00",
   "products": {
     "demo-notify-svc": {
       "latest": {
-        "timestamp": "2026-12-29T10:05:24.176411+00:00",
+        "timestamp": "2026-12-30T08:24:46.650608+00:00",
         "score": {
           "passed": 30,
           "failed": 0,
@@ -27,25 +27,38 @@
             "pct": 100.0
           },
           "report_url": "reports/demo-notify-svc/2026-12-29T10-05-25Z.json"
+        },
+        {
+          "timestamp": "2026-12-30T08:24:46.650608+00:00",
+          "score": {
+            "passed": 30,
+            "failed": 0,
+            "applicable": 30,
+            "pct": 100.0
+          },
+          "report_url": "reports/demo-notify-svc/2026-12-30T08-24-47Z.json"
         }
       ]
     },
     "demo-orders-api": {
       "latest": {
-        "timestamp": "2026-12-29T10:05:29.111044+00:00",
+        "timestamp": "2026-12-30T08:24:46.478318+00:00",
         "score": {
-          "passed": 12,
-          "failed": 4,
+          "passed": 9,
+          "failed": 7,
           "applicable": 16,
-          "pct": 75.0
+          "pct": 56.2
         },
         "branch": "demo/add-order-cancel",
         "commit": "238ac58",
         "mode": "diff",
         "base": "origin/main",
         "gaps": [
+          "graceful_shutdown",
           "http_timeouts",
           "retry_exponential_backoff",
+          "rollback_plan_doc_present",
+          "runbook_link_present",
           "alert_rules_present",
           "test_coverage"
         ],
@@ -61,26 +74,39 @@
             "pct": 75.0
           },
           "report_url": "reports/demo-orders-api/2026-12-29T10-05-30Z.json"
+        },
+        {
+          "timestamp": "2026-12-30T08:24:46.478318+00:00",
+          "score": {
+            "passed": 9,
+            "failed": 7,
+            "applicable": 16,
+            "pct": 56.2
+          },
+          "report_url": "reports/demo-orders-api/2026-12-30T08-24-47Z.json"
         }
       ]
     },
     "payment-service": {
       "latest": {
-        "timestamp": "2026-12-29T09:17:45.189848+00:00",
+        "timestamp": "2026-12-30T08:24:49.590233+00:00",
         "score": {
-          "passed": 10,
-          "failed": 5,
+          "passed": 7,
+          "failed": 8,
           "applicable": 15,
-          "pct": 66.7
+          "pct": 46.7
         },
         "branch": "demo/sre-standards-gap",
         "commit": "f20ce8d",
         "mode": "diff",
         "base": "origin/main",
         "gaps": [
+          "graceful_shutdown",
           "http_timeouts",
           "retry_exponential_backoff",
           "dockerfile_present",
+          "rollback_plan_doc_present",
+          "metrics_endpoint",
           "alert_rules_present",
           "test_coverage"
         ],
@@ -126,15 +152,29 @@
             "pct": 66.7
           },
           "report_url": "reports/payment-service/2026-12-29T09-17-45Z.json"
+        },
+        {
+          "timestamp": "2026-12-30T08:24:49.590233+00:00",
+          "score": {
+            "passed": 7,
+            "failed": 8,
+            "applicable": 15,
+            "pct": 46.7
+          },
+          "report_url": "reports/payment-service/2026-12-30T08-24-50Z.json"
         }
       ]
     }
   },
   "common_gaps": {
+    "graceful_shutdown": 2,
     "http_timeouts": 2,
     "retry_exponential_backoff": 2,
+    "rollback_plan_doc_present": 2,
     "alert_rules_present": 2,
     "test_coverage": 2,
-    "dockerfile_present": 1
+    "runbook_link_present": 1,
+    "dockerfile_present": 1,
+    "metrics_endpoint": 1
   }
 }

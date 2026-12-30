@@ -8,7 +8,7 @@
   "changed_files": [
     "src/app.py"
   ],
-  "timestamp": "2026-12-29T10:05:24.176411+00:00",
+  "timestamp": "2026-12-30T08:24:46.650608+00:00",
   "score": {
     "passed": 30,
     "failed": 0,
@@ -24,7 +24,7 @@
       "question": "PRR Failure Scenarios",
       "message": "Health/readiness endpoint or probe path found",
       "evidence": [
-        ".sre-standards/poc/sre_report.py"
+        "tests/test_app.py"
       ]
     },
     {
@@ -35,7 +35,7 @@
       "question": "PRR Failure Scenarios",
       "message": "Graceful shutdown handling found",
       "evidence": [
-        ".sre-standards/poc/sre_report.py"
+        "src/app.py"
       ]
     },
     {
@@ -234,8 +234,8 @@
       "message": "Deployment/rollback plan doc found",
       "evidence": [
         "README.md",
-        ".sre-standards/skills/npi.md",
-        "docs/rollback-plan.md"
+        "docs/rollback-plan.md",
+        "docs/runbook.md"
       ]
     },
     {
@@ -247,7 +247,6 @@
       "message": "Runbook / on-call reference found",
       "evidence": [
         "README.md",
-        ".sre-standards/skills/sre-checks.md",
         "docs/runbook.md"
       ]
     },
@@ -259,7 +258,7 @@
       "question": "PRC Q4.2",
       "message": "Metrics endpoint / scrape config found",
       "evidence": [
-        ".sre-standards/poc/sre_report.py"
+        "src/app.py"
       ]
     },
     {
@@ -328,5 +327,5 @@
       "evidence": []
     }
   ],
-  "_path": "./reports/demo-notify-svc/2026-12-29T10-05-25Z.json"
+  "_path": "./reports/demo-notify-svc/2026-12-30T08-24-47Z.json"
 }
