@@ -1,0 +1,330 @@
+{
+  "product": "demo-notify-svc",
+  "repo": "/home/runner/work/demo-notify-svc/demo-notify-svc",
+  "commit": "3496e1a",
+  "branch": "demo/add-sms-channel",
+  "mode": "diff",
+  "base": "origin/main",
+  "changed_files": [
+    "src/app.py"
+  ],
+  "timestamp": "2026-12-30T08:24:46.650608+00:00",
+  "score": {
+    "passed": 30,
+    "failed": 0,
+    "applicable": 30,
+    "pct": 100.0
+  },
+  "findings": [
+    {
+      "id": "health_readiness",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Health/readiness endpoint or probe path found",
+      "evidence": [
+        "tests/test_app.py"
+      ]
+    },
+    {
+      "id": "graceful_shutdown",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Graceful shutdown handling found",
+      "evidence": [
+        "src/app.py"
+      ]
+    },
+    {
+      "id": "termination_grace_period",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Graceful termination configured (grace period and/or preStop hook)",
+      "evidence": []
+    },
+    {
+      "id": "resource_leak",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "PRR Failure Scenarios",
+      "message": "Resource handling patterns look safe",
+      "evidence": []
+    },
+    {
+      "id": "helm_probes_present",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRC Q3.1 / PRR health check",
+      "message": "All Deployment templates define liveness and readiness probes",
+      "evidence": []
+    },
+    {
+      "id": "helm_resources_present",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRC Q6.1",
+      "message": "All Deployment templates define resource requests and limits",
+      "evidence": []
+    },
+    {
+      "id": "helm_pdb_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR acceptable loss",
+      "message": "PodDisruptionBudget template present",
+      "evidence": []
+    },
+    {
+      "id": "helm_hpa_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRC Q7.1",
+      "message": "HorizontalPodAutoscaler template present",
+      "evidence": []
+    },
+    {
+      "id": "replicas_min_two",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR acceptable loss / redundancy",
+      "message": "At least 2 replicas (or HPA minReplicas >= 2)",
+      "evidence": []
+    },
+    {
+      "id": "startup_probe",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRC Q3.1",
+      "message": "No livenessProbe without startupProbe",
+      "evidence": []
+    },
+    {
+      "id": "topology_spread_configured",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "topologySpreadConstraints present",
+      "evidence": []
+    },
+    {
+      "id": "pod_anti_affinity_configured",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "podAntiAffinity present",
+      "evidence": []
+    },
+    {
+      "id": "priority_class_configured",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "NPI Operational concerns",
+      "message": "priorityClassName present",
+      "evidence": []
+    },
+    {
+      "id": "http_timeouts",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Resilience",
+      "question": "PRR Failure Scenarios / cascading failures",
+      "message": "HTTP/AWS client calls have timeouts configured",
+      "evidence": []
+    },
+    {
+      "id": "retry_exponential_backoff",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Resilience",
+      "question": "PRR Failure Scenarios",
+      "message": "Retry/backoff handling found (presence of a library \u2260 correct policy)",
+      "evidence": [
+        "src/app.py"
+      ]
+    },
+    {
+      "id": "dockerfile_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "Dockerfile present",
+      "evidence": [
+        "Dockerfile"
+      ]
+    },
+    {
+      "id": "dockerfile_base_pinned",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "All Dockerfile base images pinned",
+      "evidence": []
+    },
+    {
+      "id": "dockerignore_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": ".dockerignore present",
+      "evidence": []
+    },
+    {
+      "id": "image_not_latest",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRC Q11.1",
+      "message": "No :latest images without digest",
+      "evidence": []
+    },
+    {
+      "id": "deployment_strategy_configured",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRR Deployment Sequence",
+      "message": "Rollout strategy declared",
+      "evidence": []
+    },
+    {
+      "id": "strategy_max_unavailable_zero",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "PRR Deployment Sequence",
+      "message": "maxUnavailable: 0 \u2014 zero-downtime rollout",
+      "evidence": []
+    },
+    {
+      "id": "architecture_docs_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #2 / PRR Architecture Review",
+      "message": "Architecture diagram/doc found",
+      "evidence": [
+        "README.md",
+        "docs/architecture.md"
+      ]
+    },
+    {
+      "id": "rollback_plan_doc_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #7 / PRR Deployment Sequence",
+      "message": "Deployment/rollback plan doc found",
+      "evidence": [
+        "README.md",
+        "docs/rollback-plan.md",
+        "docs/runbook.md"
+      ]
+    },
+    {
+      "id": "runbook_link_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI doc #8 / PRC Q9.2",
+      "message": "Runbook / on-call reference found",
+      "evidence": [
+        "README.md",
+        "docs/runbook.md"
+      ]
+    },
+    {
+      "id": "metrics_endpoint",
+      "status": "pass",
+      "severity": "blocking",
+      "standard": "Observability",
+      "question": "PRC Q4.2",
+      "message": "Metrics endpoint / scrape config found",
+      "evidence": [
+        "src/app.py"
+      ]
+    },
+    {
+      "id": "alert_rules_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.1",
+      "message": "Prometheus alert rules found",
+      "evidence": [
+        "alerts/notify_alerts.yaml"
+      ]
+    },
+    {
+      "id": "alert_metadata_complete",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.1",
+      "message": "All alerts have team/priority/runbook/dashboard",
+      "evidence": []
+    },
+    {
+      "id": "runbook_linked_to_alerts",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "NPI impl #4",
+      "message": "Alerts link to runbooks",
+      "evidence": []
+    },
+    {
+      "id": "servicemonitor_present",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Observability",
+      "question": "PRC Q4.2",
+      "message": "ServiceMonitor template present",
+      "evidence": []
+    },
+    {
+      "id": "database_migrations",
+      "status": "na",
+      "severity": "warning",
+      "standard": "Reliability",
+      "question": "NPI data consistency",
+      "message": "No database model files in this change",
+      "evidence": []
+    },
+    {
+      "id": "test_coverage",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI impl #5",
+      "message": "All changed source files have test files",
+      "evidence": []
+    },
+    {
+      "id": "api_breaking_changes",
+      "status": "pass",
+      "severity": "warning",
+      "standard": "Operability",
+      "question": "NPI backwards compatibility",
+      "message": "No breaking-change pattern in this diff",
+      "evidence": []
+    }
+  ]
+}
