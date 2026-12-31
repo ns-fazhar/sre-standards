@@ -1,14 +1,14 @@
 {
   "product": "demo-orders-api",
   "repo": "/home/runner/work/demo-orders-api/demo-orders-api",
-  "commit": "42c0ea7",
-  "branch": "demo/add-refund-endpoint",
+  "commit": "c43e228",
+  "branch": "demo/add-ship-endpoint",
   "mode": "diff",
   "base": "origin/main",
   "changed_files": [
     "src/app.py"
   ],
-  "timestamp": "2026-12-31T17:56:26.305197+00:00",
+  "timestamp": "2026-12-31T18:16:19.928832+00:00",
   "score": {
     "passed": 9,
     "failed": 7,
@@ -321,5 +321,5 @@
       "evidence": []
     }
   ],
-  "_path": "./reports/demo-orders-api/2026-12-31T17-56-27Z.json"
+  "_path": "./reports/demo-orders-api/2026-12-31T18-16-20Z.json"
 }

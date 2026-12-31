@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T17:56:26.305197+00:00",
+  "generated_at": "2026-12-31T18:16:19.928832+00:00",
   "products": {
     "demo-notify-svc": {
       "latest": {
@@ -42,15 +42,15 @@
     },
     "demo-orders-api": {
       "latest": {
-        "timestamp": "2026-12-31T17:56:26.305197+00:00",
+        "timestamp": "2026-12-31T18:16:19.928832+00:00",
         "score": {
           "passed": 9,
           "failed": 7,
           "applicable": 16,
           "pct": 56.2
         },
-        "branch": "demo/add-refund-endpoint",
-        "commit": "42c0ea7",
+        "branch": "demo/add-ship-endpoint",
+        "commit": "c43e228",
         "mode": "diff",
         "base": "origin/main",
         "gaps": [
@@ -94,6 +94,16 @@
             "pct": 56.2
           },
           "report_url": "reports/demo-orders-api/2026-12-31T17-56-27Z.json"
+        },
+        {
+          "timestamp": "2026-12-31T18:16:19.928832+00:00",
+          "score": {
+            "passed": 9,
+            "failed": 7,
+            "applicable": 16,
+            "pct": 56.2
+          },
+          "report_url": "reports/demo-orders-api/2026-12-31T18-16-20Z.json"
         }
       ]
     },
