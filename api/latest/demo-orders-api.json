@@ -1,19 +1,23 @@
 {
   "product": "demo-orders-api",
   "repo": "/home/runner/work/demo-orders-api/demo-orders-api",
-  "commit": "238ac58",
-  "branch": "demo/add-order-cancel",
+  "commit": "79adbc8",
+  "branch": "demo/fix-reliability-gaps",
   "mode": "diff",
   "base": "origin/main",
   "changed_files": [
-    "src/app.py"
+    "alerts/orders_alerts.yaml",
+    "docs/runbook.md",
+    "requirements.txt",
+    "src/app.py",
+    "tests/test_app.py"
   ],
-  "timestamp": "2026-12-30T08:24:46.478318+00:00",
+  "timestamp": "2026-12-31T17:37:07.351674+00:00",
   "score": {
-    "passed": 9,
-    "failed": 7,
-    "applicable": 16,
-    "pct": 56.2
+    "passed": 18,
+    "failed": 0,
+    "applicable": 18,
+    "pct": 100.0
   },
   "findings": [
     {
@@ -24,17 +28,19 @@
       "question": "PRR Failure Scenarios",
       "message": "Health/readiness endpoint or probe path found",
       "evidence": [
-        "src/app.py"
+        "tests/test_app.py"
       ]
     },
     {
       "id": "graceful_shutdown",
-      "status": "fail",
+      "status": "pass",
       "severity": "warning",
       "standard": "Reliability",
       "question": "PRR Failure Scenarios",
-      "message": "No graceful shutdown / SIGTERM handling found",
-      "evidence": []
+      "message": "Graceful shutdown handling found",
+      "evidence": [
+        "src/app.py"
+      ]
     },
     {
       "id": "termination_grace_period",
@@ -137,24 +143,20 @@
     },
     {
       "id": "http_timeouts",
-      "status": "fail",
+      "status": "pass",
       "severity": "blocking",
       "standard": "Resilience",
       "question": "PRR Failure Scenarios / cascading failures",
-      "message": "HTTP/AWS client calls without timeout (can hang indefinitely)",
-      "evidence": [
-        "src/app.py:32",
-        "src/app.py:39",
-        "src/app.py:51"
-      ]
+      "message": "HTTP/AWS client calls have timeouts configured",
+      "evidence": []
     },
     {
       "id": "retry_exponential_backoff",
-      "status": "fail",
+      "status": "pass",
       "severity": "warning",
       "standard": "Resilience",
       "question": "PRR Failure Scenarios",
-      "message": "External-service calls present but no retry/backoff handling found in repo",
+      "message": "Retry/backoff handling found (presence of a library \u2260 correct policy)",
       "evidence": [
         "src/app.py"
       ]
@@ -228,21 +230,25 @@
     },
     {
       "id": "rollback_plan_doc_present",
-      "status": "fail",
+      "status": "pass",
       "severity": "warning",
       "standard": "Operability",
       "question": "NPI doc #7 / PRR Deployment Sequence",
-      "message": "Deployment/rollback plan doc not found in repo docs",
-      "evidence": []
+      "message": "Deployment/rollback plan doc found",
+      "evidence": [
+        "docs/runbook.md"
+      ]
     },
     {
       "id": "runbook_link_present",
-      "status": "fail",
+      "status": "pass",
       "severity": "warning",
       "standard": "Operability",
       "question": "NPI doc #8 / PRC Q9.2",
-      "message": "Runbook / on-call reference not found in repo docs",
-      "evidence": []
+      "message": "Runbook / on-call reference found",
+      "evidence": [
+        "docs/runbook.md"
+      ]
     },
     {
       "id": "metrics_endpoint",
@@ -257,29 +263,31 @@
     },
     {
       "id": "alert_rules_present",
-      "status": "fail",
+      "status": "pass",
       "severity": "warning",
       "standard": "Observability",
       "question": "PRC Q4.1",
-      "message": "No Prometheus alert rule file in this repo (may live in a central monitoring repo)",
-      "evidence": []
+      "message": "Prometheus alert rules found",
+      "evidence": [
+        "alerts/orders_alerts.yaml"
+      ]
     },
     {
       "id": "alert_metadata_complete",
-      "status": "na",
+      "status": "pass",
       "severity": "warning",
       "standard": "Observability",
       "question": "PRC Q4.1",
-      "message": "No alert rule files",
+      "message": "All alerts have team/priority/runbook/dashboard",
       "evidence": []
     },
     {
       "id": "runbook_linked_to_alerts",
-      "status": "na",
+      "status": "pass",
       "severity": "warning",
       "standard": "Observability",
       "question": "NPI impl #4",
-      "message": "No alert rule files",
+      "message": "Alerts link to runbooks",
       "evidence": []
     },
     {
@@ -302,14 +310,12 @@
     },
     {
       "id": "test_coverage",
-      "status": "fail",
+      "status": "pass",
       "severity": "warning",
       "standard": "Operability",
       "question": "NPI impl #5",
-      "message": "Changed/new source files without a corresponding test file",
-      "evidence": [
-        "src/app.py"
-      ]
+      "message": "All changed source files have test files",
+      "evidence": []
     },
     {
       "id": "api_breaking_changes",
@@ -321,5 +327,5 @@
       "evidence": []
     }
   ],
-  "_path": "./reports/demo-orders-api/2026-12-30T08-24-47Z.json"
+  "_path": "./reports/demo-orders-api/2026-12-31T17-37-08Z.json"
 }

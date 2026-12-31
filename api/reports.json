@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T08:24:49.590233+00:00",
+  "generated_at": "2026-12-31T17:37:07.351674+00:00",
   "products": {
     "demo-notify-svc": {
       "latest": {
@@ -42,26 +42,18 @@
     },
     "demo-orders-api": {
       "latest": {
-        "timestamp": "2026-12-30T08:24:46.478318+00:00",
+        "timestamp": "2026-12-31T17:37:07.351674+00:00",
         "score": {
-          "passed": 9,
-          "failed": 7,
-          "applicable": 16,
-          "pct": 56.2
+          "passed": 18,
+          "failed": 0,
+          "applicable": 18,
+          "pct": 100.0
         },
-        "branch": "demo/add-order-cancel",
-        "commit": "238ac58",
+        "branch": "demo/fix-reliability-gaps",
+        "commit": "79adbc8",
         "mode": "diff",
         "base": "origin/main",
-        "gaps": [
-          "graceful_shutdown",
-          "http_timeouts",
-          "retry_exponential_backoff",
-          "rollback_plan_doc_present",
-          "runbook_link_present",
-          "alert_rules_present",
-          "test_coverage"
-        ],
+        "gaps": [],
         "report_url": "api/latest/demo-orders-api.json"
       },
       "history": [
@@ -84,6 +76,16 @@
             "pct": 56.2
           },
           "report_url": "reports/demo-orders-api/2026-12-30T08-24-47Z.json"
+        },
+        {
+          "timestamp": "2026-12-31T17:37:07.351674+00:00",
+          "score": {
+            "passed": 18,
+            "failed": 0,
+            "applicable": 18,
+            "pct": 100.0
+          },
+          "report_url": "reports/demo-orders-api/2026-12-31T17-37-08Z.json"
         }
       ]
     },
@@ -167,14 +169,13 @@
     }
   },
   "common_gaps": {
-    "graceful_shutdown": 2,
-    "http_timeouts": 2,
-    "retry_exponential_backoff": 2,
-    "rollback_plan_doc_present": 2,
-    "alert_rules_present": 2,
-    "test_coverage": 2,
-    "runbook_link_present": 1,
+    "graceful_shutdown": 1,
+    "http_timeouts": 1,
+    "retry_exponential_backoff": 1,
     "dockerfile_present": 1,
-    "metrics_endpoint": 1
+    "rollback_plan_doc_present": 1,
+    "metrics_endpoint": 1,
+    "alert_rules_present": 1,
+    "test_coverage": 1
   }
 }
