@@ -1,14 +1,14 @@
 {
   "product": "demo-orders-api",
   "repo": "/home/runner/work/demo-orders-api/demo-orders-api",
-  "commit": "238ac58",
-  "branch": "demo/add-order-cancel",
+  "commit": "42c0ea7",
+  "branch": "demo/add-refund-endpoint",
   "mode": "diff",
   "base": "origin/main",
   "changed_files": [
     "src/app.py"
   ],
-  "timestamp": "2026-12-30T08:24:46.478318+00:00",
+  "timestamp": "2026-12-31T17:56:26.305197+00:00",
   "score": {
     "passed": 9,
     "failed": 7,
@@ -145,7 +145,7 @@
       "evidence": [
         "src/app.py:32",
         "src/app.py:39",
-        "src/app.py:51"
+        "src/app.py:46"
       ]
     },
     {
@@ -321,5 +321,5 @@
       "evidence": []
     }
   ],
-  "_path": "./reports/demo-orders-api/2026-12-30T08-24-47Z.json"
+  "_path": "./reports/demo-orders-api/2026-12-31T17-56-27Z.json"
 }
